@@ -7,6 +7,7 @@
   <meta name="design-style" content="haven">
   <title>遺傳學互動學習系統｜第 27–29 章</title>
   <meta name="claude:search" content="遺傳學互動學習網站，涵蓋族群遺傳學、數量性狀與演化遺傳學三章。包含哈溫平衡計算機、遺傳漂變模擬、相關係數與遺傳率計算、親緣關係樹等互動工具，每章附練習題與詳解。柔和學術風格，可在手機與電腦使用。">
+  <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -722,7 +723,7 @@
       <div class="header-top">
         <div>
           <h1 class="site-title">遺傳學<strong>互動學習平台</strong>｜第 27–29 章</h1>
-          <p class="site-subtitle">族群遺傳學（Population Genetics）、複雜與數量性狀（Complex &amp; Quantitative Traits）、演化遺傳學（Evolutionary Genetics）</p>
+          <p class="site-subtitle">族群遺傳學、複雜與數量性狀、演化遺傳學</p>
         </div>
         <div class="score-summary-chip" id="global-score-chip">
           總測驗進度：<span class="mono-num" id="global-score-text">0 / 15 題完成（0 分）</span>
@@ -755,7 +756,7 @@
       <!-- Ch 27 Notes -->
       <section id="ch27-notes" class="section-block">
         <div class="section-head">
-          <h2 class="section-title">第 27 章<strong>重點整理</strong>：族群遺傳學（Population Genetics）</h2>
+          <h2 class="section-title">第 27 章<strong>重點整理</strong>：族群遺傳學</h2>
           <span class="section-kicker">依課程 27.1–27.7 順序排列</span>
         </div>
         <div class="notes-grid" id="notes-list-ch27"></div>
@@ -773,7 +774,7 @@
           <article class="tool-card">
             <div class="tool-header">
               <div>
-                <h3 class="tool-title">工具 27-1：哈溫平衡計算機（Hardy-Weinberg Calculator）</h3>
+                <h3 class="tool-title">工具 27-1：哈溫平衡計算機</h3>
                 <p class="tool-sub">計算等位基因頻率 p、q 與基因型頻率 p²、2pq、q²（含健康帶原者比例）</p>
               </div>
               <div class="btn-row">
@@ -839,7 +840,7 @@
                   </div>
                 </div>
                 <div class="chart-box">
-                  <div class="kpi-label">基因型頻率分布長條圖（Genotype Frequency）</div>
+                  <div class="kpi-label">基因型頻率分布長條圖</div>
                   <svg id="hw-svg" class="chart-svg" viewBox="0 0 460 190" aria-label="哈溫平衡基因型頻率長條圖"></svg>
                 </div>
               </div>
@@ -850,7 +851,7 @@
           <article class="tool-card">
             <div class="tool-header">
               <div>
-                <h3 class="tool-title">工具 27-2：遺傳漂變模擬器（Genetic Drift Simulator）</h3>
+                <h3 class="tool-title">工具 27-2：遺傳漂變模擬器</h3>
                 <p class="tool-sub">比較小族群（N 小，劇烈震盪）與大族群（N 大，趨於平穩）的多條等位基因頻率軌跡</p>
               </div>
               <div class="btn-row">
@@ -918,7 +919,7 @@
           <article class="tool-card">
             <div class="tool-header">
               <div>
-                <h3 class="tool-title">工具 27-3：遷徙與基因流計算機（Migration / Gene Flow）</h3>
+                <h3 class="tool-title">工具 27-3：遷徙與基因流計算機</h3>
                 <p class="tool-sub">單向遷徙模型：計算混合族群（Conglomerate population）的新頻率 pC 與變化量 ΔpC</p>
               </div>
             </div>
@@ -937,21 +938,21 @@
                 </div>
                 <div class="field-row" id="mig-wrap-counts" style="display:none;">
                   <div class="field-group">
-                    <label class="field-label" for="mig-nd">移入個體數（Donor）</label>
+                    <label class="field-label" for="mig-nd">移入個體數</label>
                     <input type="number" id="mig-nd" min="0" step="1" value="25" oninput="calcMigration()">
                   </div>
                   <div class="field-group">
-                    <label class="field-label" for="mig-nr">受體原有個體數（Recipient）</label>
+                    <label class="field-label" for="mig-nr">受體原有個體數</label>
                     <input type="number" id="mig-nr" min="1" step="1" value="100" oninput="calcMigration()">
                   </div>
                 </div>
                 <div class="field-row">
                   <div class="field-group">
-                    <label class="field-label" for="mig-pd">供應族群頻率 pD（Donor）</label>
+                    <label class="field-label" for="mig-pd">供應族群頻率 pD</label>
                     <input type="number" id="mig-pd" min="0" max="1" step="0.01" value="0.8" oninput="calcMigration()">
                   </div>
                   <div class="field-group">
-                    <label class="field-label" for="mig-pr">受體原頻率 pR（Recipient）</label>
+                    <label class="field-label" for="mig-pr">受體原頻率 pR</label>
                     <input type="number" id="mig-pr" min="0" max="1" step="0.01" value="0.3" oninput="calcMigration()">
                   </div>
                 </div>
@@ -998,7 +999,7 @@
               <button class="choice-chip selected" onclick="selectMicro('mutation', this)">突變（Mutation）</button>
               <button class="choice-chip" onclick="selectMicro('selection', this)">天擇（Natural Selection）</button>
               <button class="choice-chip" onclick="selectMicro('drift', this)">遺傳漂變（Genetic Drift）</button>
-              <button class="choice-chip" onclick="selectMicro('migration', this)">遷徙（Migration / Gene Flow）</button>
+              <button class="choice-chip" onclick="selectMicro('migration', this)">遷徙與基因流</button>
               <button class="choice-chip" onclick="selectMicro('nonrandom', this)">非隨機交配（Nonrandom Mating）</button>
             </div>
             <div class="panel" id="micro-detail" style="background: var(--background);"></div>
@@ -1046,7 +1047,7 @@
       <!-- Ch 28 Notes -->
       <section id="ch28-notes" class="section-block">
         <div class="section-head">
-          <h2 class="section-title">第 28 章<strong>重點整理</strong>：複雜與數量性狀（Complex &amp; Quantitative Traits）</h2>
+          <h2 class="section-title">第 28 章<strong>重點整理</strong>：複雜與數量性狀</h2>
           <span class="section-kicker">依課程 28.1–28.6 順序排列</span>
         </div>
         <div class="notes-grid" id="notes-list-ch28"></div>
@@ -1064,7 +1065,7 @@
           <article class="tool-card">
             <div class="tool-header">
               <div>
-                <h3 class="tool-title">工具 28-1：平均數、變異數與標準差計算機（Mean, Variance &amp; SD）</h3>
+                <h3 class="tool-title">工具 28-1：平均數、變異數與標準差計算機</h3>
                 <p class="tool-sub">輸入次數分配表（數值與個體數），計算樣本變異數 V_X（分母 N-1）並繪製 ±1、±2、±3 SD 常態分布</p>
               </div>
               <div class="btn-row">
@@ -1128,7 +1129,7 @@
           <article class="tool-card">
             <div class="tool-header">
               <div>
-                <h3 class="tool-title">工具 28-2：共變異數與相關係數計算機（Covariance &amp; Correlation）</h3>
+                <h3 class="tool-title">工具 28-2：共變異數與相關係數計算機</h3>
                 <p class="tool-sub">輸入成對數據（X, Y），計算 CoV(X, Y)、相關係數 r 與自由度 df = N − 2</p>
               </div>
               <div class="btn-row">
@@ -1176,7 +1177,7 @@
                   </div>
                 </div>
                 <div class="chart-box">
-                  <div class="kpi-label">變數 X 與 Y 散布圖（Scatter Plot）</div>
+                  <div class="kpi-label">變數 X 與 Y 數據散布圖</div>
                   <svg id="corr-svg" class="chart-svg" viewBox="0 0 480 230" aria-label="成對數據散布圖"></svg>
                 </div>
                 <div class="notice-box notice-warn">
@@ -1190,7 +1191,7 @@
           <article class="tool-card">
             <div class="tool-header">
               <div>
-                <h3 class="tool-title">工具 28-3：多基因遺傳模擬器（Polygenic Inheritance）</h3>
+                <h3 class="tool-title">工具 28-3：多基因遺傳模擬器</h3>
                 <p class="tool-sub">調整控制性狀的基因對數 n 與環境變異大小，觀察表型分布如何從離散階梯趨向連續常態分布</p>
               </div>
             </div>
@@ -1204,14 +1205,14 @@
                   </div>
                 </div>
                 <div class="field-group">
-                  <label class="field-label" for="poly-env">環境變異干擾程度（Environmental Variance V_E）</label>
+                  <label class="field-label" for="poly-env">環境變異干擾程度 V_E</label>
                   <div class="slider-pair">
                     <input type="range" id="poly-env" min="0" max="100" step="5" value="25" oninput="updatePoly()">
                     <span class="mono-num" id="poly-env-label">25%</span>
                   </div>
                 </div>
                 <div class="analogy-callout">
-                  <strong>課本邏輯：</strong>每個有效等位基因（Additive allele）像「往天平放法碼」。當基因對數 n 增加（1→2→3…），表型類別數（2n + 1）隨之倍增；再疊加環境因素這層「柔焦濾鏡」，各基因型表型彼此重疊（overlap），使棋盤方格無法解析，最終呈連續鐘形常態分布。
+                  <strong>課本邏輯：</strong>每個有效等位基因像「往天平放法碼」。當基因對數 n 增加（1→2→3…），表型類別數（2n + 1）隨之倍增；再疊加環境因素這層「柔焦濾鏡」，各基因型表型彼此重疊，使棋盤方格無法解析，最終呈連續鐘形常態分布。
                 </div>
               </div>
               <div class="tool-output">
@@ -1239,7 +1240,7 @@
           <article class="tool-card">
             <div class="tool-header">
               <div>
-                <h3 class="tool-title">工具 28-4：實際狹義遺傳率計算機（Realized Narrow-Sense Heritability）</h3>
+                <h3 class="tool-title">工具 28-4：實際狹義遺傳率計算機</h3>
                 <p class="tool-sub">人工選種公式 R = h²_N · S：輸入族群平均、親代平均與子代平均，計算選擇差 S、選擇反應 R 與 h²_N</p>
               </div>
               <div class="btn-row">
@@ -1282,12 +1283,12 @@
               <div class="tool-output">
                 <div class="kpi-grid">
                   <div class="kpi-tile">
-                    <div class="kpi-label">選擇差 S (Selection differential)</div>
+                    <div class="kpi-label">選擇差 S</div>
                     <div class="kpi-value" id="herit-out-s">0.60</div>
                     <div class="kpi-note">X̄ₚ - X̄</div>
                   </div>
                   <div class="kpi-tile">
-                    <div class="kpi-label">選擇反應 R (Response)</div>
+                    <div class="kpi-label">選擇反應 R</div>
                     <div class="kpi-value" id="herit-out-r">0.25</div>
                     <div class="kpi-note">X̄₀ - X̄</div>
                   </div>
@@ -1332,7 +1333,7 @@
       <!-- Ch 29 Notes -->
       <section id="ch29-notes" class="section-block">
         <div class="section-head">
-          <h2 class="section-title">第 29 章<strong>重點整理</strong>：演化遺傳學（Evolutionary Genetics）</h2>
+          <h2 class="section-title">第 29 章<strong>重點整理</strong>：演化遺傳學</h2>
           <span class="section-kicker">依課程 29.1–29.3 順序排列</span>
         </div>
         <div class="notes-grid" id="notes-list-ch29"></div>
@@ -1350,7 +1351,7 @@
           <article class="tool-card">
             <div class="tool-header">
               <div>
-                <h3 class="tool-title">工具 29-1：生殖隔離分類挑戰（Reproductive Isolation Classifier）</h3>
+                <h3 class="tool-title">工具 29-1：生殖隔離分類挑戰</h3>
                 <p class="tool-sub">依據來源 29.1 機制：將情境歸類為合子前隔離（5 種）或合子後隔離（3 種）</p>
               </div>
               <div class="score-summary-chip">分類得分：<span class="mono-num" id="iso-score">0 / 8</span></div>
@@ -1380,7 +1381,7 @@
           <article class="tool-card">
             <div class="tool-header">
               <div>
-                <h3 class="tool-title">工具 29-2：種化模式與演化路徑判斷（Speciation Mode &amp; Path）</h3>
+                <h3 class="tool-title">工具 29-2：種化模式與演化路徑判斷</h3>
                 <p class="tool-sub">判讀異域（Allopatric）、鄰域（Parapatric）、同域（Sympatric）種化，並區分前進與分支演化</p>
               </div>
               <div class="score-summary-chip">判斷得分：<span class="mono-num" id="spec-score">0 / 5</span></div>
@@ -1420,7 +1421,7 @@
           <article class="tool-card">
             <div class="tool-header">
               <div>
-                <h3 class="tool-title">工具 29-3：直系同源與旁系同源判斷（Orthologs vs. Paralogs）</h3>
+                <h3 class="tool-title">工具 29-3：直系同源與旁系同源判斷</h3>
                 <p class="tool-sub">以課本血紅蛋白（Hemoglobin）基因家族為例，判斷兩個基因的同源類型與其演化學意義</p>
               </div>
               <div class="score-summary-chip">判斷得分：<span class="mono-num" id="ortho-score">0 / 4</span></div>
@@ -1490,7 +1491,7 @@
               </div>
               <div class="tool-output">
                 <div class="chart-box" style="min-height: 290px;">
-                  <div class="kpi-label">UPGMA 親緣關係樹狀圖（Phenogram / 節點標示分攤後差異與百分比）</div>
+                  <div class="kpi-label">UPGMA 親緣關係樹狀圖（節點標示分攤後差異與百分比）</div>
                   <svg id="upgma-svg" class="chart-svg" viewBox="0 0 540 270" aria-label="UPGMA 親緣關係樹狀圖"></svg>
                 </div>
                 <div class="notice-box notice-info">
@@ -1530,7 +1531,7 @@
       ch27: [
         {
           sec: `27.1`,
-          title: `基因庫、多態性與哈溫平衡（Genes in Populations & Hardy-Weinberg Equation）`,
+          title: `基因庫、多態性與哈溫平衡`,
           level: `核心考點`,
           body: `
             <div class="analogy-callout"><strong>核心概念：</strong>把<strong>族群（Population）</strong>想像成同一座城市裡能互相通婚的同種生物個體；<strong>基因庫（Gene pool）</strong>是整座城市所有等位基因拷貝的總集合。<strong>哈溫平衡（Hardy-Weinberg equilibrium）</strong>則是沒有演化的「靜止基準線（虛無假設）」。</div>
@@ -1546,7 +1547,7 @@
         },
         {
           sec: `27.2`,
-          title: `微演化總覽（Overview of Microevolution）`,
+          title: `微演化總覽`,
           level: `選擇填空常客`,
           body: `
             <div class="analogy-callout"><strong>核心概念：</strong><strong>微演化（Microevolution）</strong>是指族群的基因庫（等位基因頻率）從一代傳到下一代時發生改變。<strong>新突變（Mutation）</strong>是唯一能憑空產生全新等位基因的來源，但因突變率極低（約 10⁻⁶，每百萬拷貝約 1 次），無法單獨在短時間內大幅改變基因頻率。</div>
@@ -1558,7 +1559,7 @@
         },
         {
           sec: `27.3`,
-          title: `天擇與四種選擇模式（Natural Selection）`,
+          title: `天擇與四種選擇模式`,
           level: `核心考點`,
           body: `
             <ul>
@@ -1576,7 +1577,7 @@
         },
         {
           sec: `27.4`,
-          title: `遺傳漂變、瓶頸效應與創始者效應（Genetic Drift）`,
+          title: `遺傳漂變、瓶頸效應與創始者效應`,
           level: `核心考點`,
           body: `
             <div class="analogy-callout"><strong>核心概念：</strong><strong>遺傳漂變（Genetic drift）</strong>是世代間隨機抽樣誤差造成的頻率波動，方向完全隨機（不看基因好壞），長期必定走向單態性（固定 fixation 或消失 loss），族群 N 越小效應越劇烈。</div>
@@ -1590,7 +1591,7 @@
         },
         {
           sec: `27.5`,
-          title: `遷徙與基因流（Migration / Gene Flow）`,
+          title: `遷徙與基因流`,
           level: `選擇填空常客`,
           body: `
             <ul>
@@ -1601,7 +1602,7 @@
         },
         {
           sec: `27.6`,
-          title: `非隨機交配與遺傳負荷（Nonrandom Mating & Genetic Load）`,
+          title: `非隨機交配與遺傳負荷`,
           level: `核心考點`,
           body: `
             <ul>
@@ -1629,7 +1630,7 @@
       ch28: [
         {
           sec: `28.1`,
-          title: `複雜與數量性狀總覽（Overview of Complex & Quantitative Traits）`,
+          title: `複雜與數量性狀總覽`,
           level: `選擇填空常客`,
           body: `
             <div class="analogy-callout"><strong>核心概念：</strong>單基因性狀像「電燈開關」（不連續），而<strong>數量性狀（Quantitative traits）</strong>受多個基因與環境共同影響，可用數字衡量。</div>
@@ -1642,7 +1643,7 @@
         },
         {
           sec: `28.2`,
-          title: `評估數量性狀的統計方法（Statistical Methods）`,
+          title: `評估數量性狀的統計方法`,
           level: `核心考點`,
           body: `
             <ul>
@@ -1655,7 +1656,7 @@
         },
         {
           sec: `28.3`,
-          title: `多基因遺傳（Polygenic Inheritance）`,
+          title: `多基因遺傳`,
           level: `核心考點`,
           body: `
             <ul>
@@ -1667,7 +1668,7 @@
         },
         {
           sec: `28.4`,
-          title: `尋找控制數量性狀的基因（QTL Mapping）`,
+          title: `尋找控制數量性狀的基因座（QTL 定位）`,
           level: `選擇填空常客`,
           body: `
             <ul>
@@ -1680,7 +1681,7 @@
         },
         {
           sec: `28.5`,
-          title: `遺傳率（Heritability）`,
+          title: `遺傳率`,
           level: `核心考點`,
           body: `
             <div class="analogy-callout"><strong>核心陷阱：</strong>遺傳率<strong>不是</strong>指「個人身高有多少百分比來自遺傳」，而是衡量「<strong>特定環境下的特定族群中</strong>，表型變異數有多少比例源自遺傳變異數」。</div>
@@ -1694,7 +1695,7 @@
         },
         {
           sec: `28.6`,
-          title: `選種育種與雜種優勢（Selective Breeding & Heterosis）`,
+          title: `選種育種與雜種優勢`,
           level: `核心考點`,
           body: `
             <ul>
@@ -1710,7 +1711,7 @@
       ch29: [
         {
           sec: `29.1`,
-          title: `物種起源、物種概念與種化模式（Origin of Species）`,
+          title: `物種起源、物種概念與種化模式`,
           level: `核心考點`,
           body: `
             <ul>
@@ -1727,7 +1728,7 @@
         },
         {
           sec: `29.2`,
-          title: `親緣關係樹的建構與評估（Phylogenetic Trees）`,
+          title: `親緣關係樹的建構與評估`,
           level: `核心考點`,
           body: `
             <ul>
@@ -1743,7 +1744,7 @@
         },
         {
           sec: `29.3`,
-          title: `分子演化、中性理論、分子鐘與染色體演化（Molecular Evolution）`,
+          title: `分子演化、中性理論、分子鐘與染色體演化`,
           level: `核心考點`,
           body: `
             <ul>
@@ -1763,13 +1764,13 @@
     const QUIZ_DATA = {
       ch27: [
         {
-          q: `1. 下列哪一個微演化機制「無法單獨（by itself）」在短時間內推動族群等位基因頻率的大幅改變？`,
-          opts: [`天擇（Natural selection）`, `遺傳漂變（Genetic drift）`, `新突變（New mutation）`, `遷徙（Migration / Gene flow）`],
+          q: `1. 下列哪一個微演化機制無法單獨在短時間內推動族群等位基因頻率的大幅改變？`,
+          opts: [`天擇`, `遺傳漂變`, `新突變`, `遷徙與基因流`],
           ans: 2,
           exp: `新突變是新等位基因的終極來源，但單一基因的突變率極低（約 10⁻⁶，每百萬個基因拷貝僅約 1 次），無法單獨大幅改變基因頻率，必須靠天擇、漂變或遷徙放大。`
         },
         {
-          q: `2. 在哈溫平衡（Hardy-Weinberg equilibrium）的假設中，哪一種機制「只會改變基因型頻率，而不會改變等位基因頻率」？`,
+          q: `2. 在哈溫平衡的假設中，哪一種機制「只會改變基因型頻率，而不會改變等位基因頻率」？`,
           opts: [`方向性天擇`, `小族群遺傳漂變`, `單向遷徙`, `非隨機交配（如近親繁殖）`],
           ans: 3,
           exp: `依課本 Table 27.1，非隨機交配（含近親交配與選型交配）會提高同型合子比例、降低異型合子比例（改變基因型頻率），但基因庫中各等位基因的總比例（等位基因頻率）保持不變。`
@@ -1787,7 +1788,7 @@
           exp: `依課本習題 E10：N = 2×10⁶，總基因拷貝數 2N = 4×10⁶。中性等位基因固定機率 = 1/(2N) = 1/(4×10⁶) = 2.5×10⁻⁷；平均固定所需世代數 t = 4N = 4 × (2×10⁶) = 8×10⁶ 代。`
         },
         {
-          q: `5. 非洲獵豹（African cheetah）遺傳多樣性極低，與賓州舊秩序阿米什人（Old Order Amish）高發隱性侏儒症（7%），這兩個案例分別最能代表哪一種遺傳漂變特殊事件？`,
+          q: `5. 非洲獵豹遺傳多樣性極低，與賓州舊秩序阿米什人高發隱性侏儒症（7%），這兩個案例分別最能代表哪一種遺傳漂變特殊事件？`,
           opts: [`皆為創始者效應`, `獵豹為瓶頸效應；阿米什人為創始者效應`, `獵豹為創始者效應；阿米什人為瓶頸效應`, `皆為負頻率依賴選擇`],
           ans: 1,
           exp: `兩者的關鍵區別在於有無「地理遷徙」：非洲獵豹在原地經歷數量驟減，屬瓶頸效應（Bottleneck effect）；舊秩序阿米什人由 3 對夫妻遷移至賓州建立孤立族群，屬創始者效應（Founder effect）。`
@@ -2227,7 +2228,7 @@
       });
       html += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" class="svg-axis"/>`;
       html += `<line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" class="svg-axis"/>`;
-      html += `<text x="${padL + w / 2}" y="222" text-anchor="middle" class="svg-text">世代數 (Generations, 0–${gens})</text>`;
+      html += `<text x="${padL + w / 2}" y="222" text-anchor="middle" class="svg-text">世代數（0–${gens}）</text>`;
 
       series.forEach((pts, idx) => {
         const d = pts.map((val, g) => {
@@ -2313,9 +2314,9 @@
         detail: `<strong>遺傳漂變（Genetic Drift）</strong>：因隨機抽樣誤差導致頻率波動，方向完全隨機（有益、中性、有害基因皆可能固定或消失），最終會降低族群遺傳多樣性並走向單態性。`
       },
       {
-        key: 'migration', name: `遷徙（Migration / Gene Flow）`, allele: `是（視差異與 m）`, geno: `是`, adapt: `不一定（可能帶來不適應基因）`,
+        key: 'migration', name: `遷徙與基因流`, allele: `是（視差異與 m）`, geno: `是`, adapt: `不一定（可能帶來不適應基因）`,
         note: `雙向遷徙縮小兩族群間差異，並增加單一族群內變異`,
-        detail: `<strong>遷徙與基因流（Migration / Gene Flow）</strong>：將供應族群的等位基因帶入受體族群（ΔpC = m(pD - pR)）。注意在遺傳負荷章節中，遷徙也可能帶入不適應本地環境的外來基因而拉低平均適應度。`
+        detail: `<strong>遷徙與基因流</strong>：將供應族群的等位基因帶入受體族群（ΔpC = m(pD - pR)）。注意在遺傳負荷章節中，遷徙也可能帶入不適應本地環境的外來基因而拉低平均適應度。`
       },
       {
         key: 'nonrandom', name: `非隨機交配（Nonrandom Mating）`, allele: `否（不改變！）`, geno: `是（同型↑ 異型↓）`, adapt: `否`,
@@ -2837,7 +2838,7 @@
     function orthoNext() { orthoIdx = (orthoIdx + 1) % ORTHO_ITEMS.length; renderOrthoPrompt(); }
 
     // 29-4 UPGMA Builder
-    let upgmaNames = ['人類 Human', '黑猩猩 Chimp', '大猩猩 Gorilla', '紅毛猩猩 Orang', '恆河猴 Rhesus'];
+    let upgmaNames = ['人類', '黑猩猩', '大猩猩', '紅毛猩猩', '恆河猴'];
     let upgmaMat = [
       [0, 145, 151, 298, 751],
       [145, 0, 157, 294, 755],
@@ -2850,7 +2851,7 @@
       if (key === 'primates') {
         document.getElementById('upgma-count').value = '5';
         document.getElementById('upgma-bp').value = '10000';
-        upgmaNames = ['人類 Human', '黑猩猩 Chimp', '大猩猩 Gorilla', '紅毛猩猩 Orang', '恆河猴 Rhesus'];
+        upgmaNames = ['人類', '黑猩猩', '大猩猩', '紅毛猩猩', '恆河猴'];
         upgmaMat = [
           [0, 145, 151, 298, 751],
           [145, 0, 157, 294, 755],

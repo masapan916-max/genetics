@@ -1,0 +1,3105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="haven">
+  <title>遺傳學互動學習系統｜第 27–29 章</title>
+  <meta name="claude:search" content="遺傳學互動學習網站，涵蓋族群遺傳學、數量性狀與演化遺傳學三章。包含哈溫平衡計算機、遺傳漂變模擬、相關係數與遺傳率計算、親緣關係樹等互動工具，每章附練習題與詳解。柔和學術風格，可在手機與電腦使用。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f5f6f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #e3ebe2;
+      --surface-container-high: #dbe2dd;
+      --on-surface: #23272a;
+      --on-surface-variant: #5c6468;
+      --outline: #c9d0cc;
+      --outline-variant: #dde2df;
+      --primary: #3c5a6e;
+      --on-primary: #ffffff;
+      --primary-container: #e2e9ee;
+      --on-primary-container: #2a4152;
+      --secondary: #4f6b53;
+      --tertiary: #5f7c63;
+      --error: #a63d32;
+      --on-error: #ffffff;
+      --error-container: #f7e6e4;
+      --positive: #3e6b48;
+      --positive-container: #e3ebe2;
+      --warning: #8f6424;
+      --warning-container: #f4ecdc;
+      --focus: #3c5a6e;
+
+      --data-1: #3c5a6e;
+      --data-2: #5f7c63;
+      --data-3: #a8694a;
+      --data-4: #8a7a68;
+      --data-5: #6c6a8a;
+      --data-context: #c3cac6;
+
+      --font-headline: 'Noto Sans TC', 'Outfit', sans-serif;
+      --font-body: 'Noto Sans TC', 'Hanken Grotesk', sans-serif;
+      --font-label: 'Noto Sans TC', 'Outfit', monospace;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.78rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      --rounded: 0.375rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Top Header & Chapter Navigation */
+    .site-header {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .site-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 400;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .site-title strong { font-weight: 600; }
+    .site-subtitle {
+      margin: var(--space-xs) 0 0;
+      color: var(--secondary);
+      font-size: var(--body-size);
+      font-weight: 500;
+    }
+    .score-summary-chip {
+      background: var(--surface-container);
+      color: var(--secondary);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      white-space: nowrap;
+    }
+    .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+    }
+    .nav-tab {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-tab:hover { background: var(--surface-container-high); }
+    .nav-tab[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .nav-tab[aria-selected="true"] .nav-badge {
+      background: var(--surface-container-low);
+      color: var(--primary);
+    }
+
+    /* Quick jump pills within chapter */
+    .sub-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .sub-pill {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .sub-pill:hover { background: var(--surface-container-high); color: var(--on-surface); }
+    .sub-pill.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .chapter-panel { display: none; gap: var(--space-xl); }
+    .chapter-panel.active { display: grid; }
+
+    .section-block {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .section-block + .section-block {
+      border-top: var(--hairline);
+      padding-top: var(--space-xl);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 400;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-title strong { font-weight: 600; }
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    .panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--elevation);
+    }
+
+    /* Study Notes Accordion / Cards */
+    .notes-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .note-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+    .note-trigger {
+      width: 100%;
+      min-height: 52px;
+      padding: var(--space-md) var(--space-lg);
+      background: transparent;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .note-trigger:hover { background: var(--surface-container-high); }
+    .note-heading-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .note-sec-tag {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 2px 8px;
+      border-radius: var(--rounded);
+      font-weight: 500;
+    }
+    .note-title {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+    }
+    .importance-tag {
+      font-size: var(--label-size);
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      font-weight: 500;
+    }
+    .importance-core { background: var(--surface-container); color: var(--secondary); }
+    .importance-sec { background: var(--primary-container); color: var(--on-primary-container); }
+    .note-chevron {
+      font-family: var(--font-mono);
+      color: var(--on-surface-variant);
+      transition: transform var(--dur-short) var(--ease-out);
+      flex-shrink: 0;
+    }
+    .note-card.open .note-chevron { transform: rotate(180deg); }
+    .note-body {
+      display: none;
+      padding: 0 var(--space-lg) var(--space-lg);
+      border-top: var(--hairline);
+    }
+    .note-card.open .note-body { display: block; }
+    .note-body ul {
+      margin: var(--space-sm) 0;
+      padding-left: 1.25rem;
+    }
+    .note-body li { margin-bottom: var(--space-xs); }
+    .formula-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      margin: var(--space-sm) 0;
+      overflow-x: auto;
+      color: var(--on-primary-container);
+    }
+    .analogy-callout {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      margin: var(--space-sm) 0;
+      font-size: 0.94rem;
+    }
+    .analogy-callout strong { color: var(--secondary); }
+
+    /* Interactive Tools Layout */
+    .tools-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .tool-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .tool-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .tool-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .tool-sub {
+      margin: var(--space-xs) 0 0;
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+    .tool-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .tool-controls {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .tool-output {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    label.field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    input[type="number"], input[type="text"], select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover { background: var(--on-primary-container); }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--hairline-control);
+    }
+    .btn-secondary:hover { background: var(--surface-container-high); }
+    .btn-sm {
+      min-height: 36px;
+      padding: 4px 12px;
+      font-size: var(--label-size);
+    }
+    .btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .kpi-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-note {
+      font-size: 0.78rem;
+      color: var(--secondary);
+      margin-top: 2px;
+    }
+
+    .chart-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 240px;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .notice-box {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.92rem;
+    }
+    .notice-warn {
+      background: var(--warning-container);
+      color: var(--warning);
+      border: 1px solid var(--outline);
+    }
+    .notice-info {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .notice-ok {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .notice-err {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Tables */
+    .data-table-wrap { overflow-x: auto; }
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    table.clean-table th, table.clean-table td {
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--hairline);
+      text-align: left;
+    }
+    table.clean-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    table.clean-table tr:hover td { background: var(--surface-container-high); }
+    .td-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* Interactive Games / Classifiers */
+    .choice-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .choice-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .choice-chip:hover { background: var(--surface-container-high); }
+    .choice-chip.selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .scenario-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Quiz Section */
+    .quiz-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .quiz-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .quiz-item {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-q {
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .quiz-opt-btn {
+      min-height: 44px;
+      width: 100%;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      font-size: var(--body-size);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt-btn:hover:not(:disabled) { background: var(--surface-container-high); }
+    .quiz-opt-btn:disabled { cursor: default; }
+    .quiz-opt-btn.opt-correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--positive);
+      font-weight: 600;
+    }
+    .quiz-opt-btn.opt-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .quiz-explain {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.92rem;
+      display: none;
+    }
+    .quiz-explain.visible { display: block; }
+    .quiz-explain.ok { background: var(--positive-container); color: var(--positive); }
+    .quiz-explain.err { background: var(--error-container); color: var(--error); }
+
+    /* SVG helpers using CSS tokens */
+    .svg-axis { stroke: var(--outline); stroke-width: 1; }
+    .svg-grid { stroke: var(--outline-variant); stroke-width: 1; }
+    .svg-text { fill: var(--on-surface-variant); font-family: var(--font-mono); font-size: 11px; }
+    .svg-label { fill: var(--on-surface); font-family: var(--font-body); font-size: 12px; font-weight: 500; }
+
+    .site-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 780px) {
+      .tool-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-sm); gap: var(--space-md); }
+      .site-header, .panel, .tool-card, .quiz-item { padding: var(--space-md); }
+      .nav-tab { width: 100%; justify-content: space-between; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="header-top">
+        <div>
+          <h1 class="site-title">遺傳學<strong>互動學習平台</strong>｜第 27–29 章</h1>
+          <p class="site-subtitle">族群遺傳學（Population Genetics）、複雜與數量性狀（Complex &amp; Quantitative Traits）、演化遺傳學（Evolutionary Genetics）</p>
+        </div>
+        <div class="score-summary-chip" id="global-score-chip">
+          總測驗進度：<span class="mono-num" id="global-score-text">0 / 15 題完成（0 分）</span>
+        </div>
+      </div>
+      <nav class="chapter-nav" aria-label="章節切換">
+        <button class="nav-tab" id="tab-ch27" aria-selected="true" onclick="switchChapter('ch27')">
+          <span>第 27 章：族群遺傳學</span>
+          <span class="nav-badge" id="badge-ch27">0/5</span>
+        </button>
+        <button class="nav-tab" id="tab-ch28" aria-selected="false" onclick="switchChapter('ch28')">
+          <span>第 28 章：複雜與數量性狀</span>
+          <span class="nav-badge" id="badge-ch28">0/5</span>
+        </button>
+        <button class="nav-tab" id="tab-ch29" aria-selected="false" onclick="switchChapter('ch29')">
+          <span>第 29 章：演化遺傳學</span>
+          <span class="nav-badge" id="badge-ch29">0/5</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==================== CHAPTER 27 ==================== -->
+    <main id="panel-ch27" class="chapter-panel active">
+      <div class="sub-nav">
+        <button class="sub-pill active" onclick="scrollToEl('ch27-notes', this)">一、重點整理（27.1–27.7）</button>
+        <button class="sub-pill" onclick="scrollToEl('ch27-tools', this)">二、互動工具（4 項）</button>
+        <button class="sub-pill" onclick="scrollToEl('ch27-quiz', this)">三、章節練習題（5 題）</button>
+      </div>
+
+      <!-- Ch 27 Notes -->
+      <section id="ch27-notes" class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">第 27 章<strong>重點整理</strong>：族群遺傳學（Population Genetics）</h2>
+          <span class="section-kicker">依課程 27.1–27.7 順序排列</span>
+        </div>
+        <div class="notes-grid" id="notes-list-ch27"></div>
+      </section>
+
+      <!-- Ch 27 Tools -->
+      <section id="ch27-tools" class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">第 27 章<strong>互動模擬與計算工具</strong></h2>
+          <span class="section-kicker">即時演算與視覺化對照</span>
+        </div>
+        <div class="tools-stack">
+
+          <!-- Tool 27.1: Hardy-Weinberg -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 27-1：哈溫平衡計算機（Hardy-Weinberg Calculator）</h3>
+                <p class="tool-sub">計算等位基因頻率 p、q 與基因型頻率 p²、2pq、q²（含健康帶原者比例）</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" onclick="hwPreset('frog')">課本例：100 隻青蛙</button>
+                <button class="btn btn-secondary btn-sm" onclick="hwPreset('cf')">課本例：囊腫性纖維化 1/2500</button>
+                <button class="btn btn-secondary btn-sm" onclick="hwPreset('inuit')">課本例：因紐特人 MN 血型</button>
+              </div>
+            </div>
+            <div class="tool-split">
+              <div class="tool-controls">
+                <div class="field-group">
+                  <label class="field-label" for="hw-mode">輸入模式選擇</label>
+                  <select id="hw-mode" onchange="hwModeChange()">
+                    <option value="p">已知顯性等位基因頻率 p</option>
+                    <option value="q">已知隱性等位基因頻率 q</option>
+                    <option value="q2">已知隱性遺傳病發病率（表型頻率 q²）</option>
+                  </select>
+                </div>
+                <div class="field-group" id="hw-wrap-p">
+                  <label class="field-label" for="hw-p-num">顯性等位基因頻率 p（0–1）</label>
+                  <div class="slider-pair">
+                    <input type="range" id="hw-p-range" min="0" max="1" step="0.005" value="0.8" oninput="hwFromPSlider(this.value)">
+                    <input type="number" id="hw-p-num" min="0" max="1" step="0.001" value="0.8" oninput="hwFromPNum(this.value)">
+                  </div>
+                </div>
+                <div class="field-group" id="hw-wrap-q" style="display:none;">
+                  <label class="field-label" for="hw-q-num">隱性等位基因頻率 q（0–1）</label>
+                  <div class="slider-pair">
+                    <input type="range" id="hw-q-range" min="0" max="1" step="0.005" value="0.2" oninput="hwFromQSlider(this.value)">
+                    <input type="number" id="hw-q-num" min="0" max="1" step="0.001" value="0.2" oninput="hwFromQNum(this.value)">
+                  </div>
+                </div>
+                <div class="field-group" id="hw-wrap-q2" style="display:none;">
+                  <label class="field-label" for="hw-q2-num">隱性同型合子頻率 q²（例：1/2500 = 0.0004）</label>
+                  <input type="number" id="hw-q2-num" min="0" max="1" step="0.0001" value="0.0004" oninput="hwFromQ2(this.value)">
+                </div>
+                <div class="formula-box" id="hw-formula-steps">
+                  p = 0.800, q = 1 - p = 0.200<br>
+                  p² + 2pq + q² = 0.6400 + 0.3200 + 0.0400 = 1.0000
+                </div>
+              </div>
+              <div class="tool-output">
+                <div class="kpi-grid">
+                  <div class="kpi-tile">
+                    <div class="kpi-label">顯性等位基因 p</div>
+                    <div class="kpi-value" id="hw-out-p">0.8000</div>
+                    <div class="kpi-note" id="hw-out-q">q = 0.2000</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">顯性同型合子 p²</div>
+                    <div class="kpi-value" id="hw-out-p2">64.00%</div>
+                    <div class="kpi-note">AA / GG</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">異型合子（帶原者）2pq</div>
+                    <div class="kpi-value" id="hw-out-2pq">32.00%</div>
+                    <div class="kpi-note">Aa / Gg（健康帶原）</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">隱性同型合子 q²</div>
+                    <div class="kpi-value" id="hw-out-q2">4.00%</div>
+                    <div class="kpi-note">aa / gg（發病率）</div>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <div class="kpi-label">基因型頻率分布長條圖（Genotype Frequency）</div>
+                  <svg id="hw-svg" class="chart-svg" viewBox="0 0 460 190" aria-label="哈溫平衡基因型頻率長條圖"></svg>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tool 27.2: Genetic Drift -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 27-2：遺傳漂變模擬器（Genetic Drift Simulator）</h3>
+                <p class="tool-sub">比較小族群（N 小，劇烈震盪）與大族群（N 大，趨於平穩）的多條等位基因頻率軌跡</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" onclick="driftPreset(20, 0.5, 80)">課本對照：N = 20</button>
+                <button class="btn btn-secondary btn-sm" onclick="driftPreset(1000, 0.5, 80)">課本對照：N = 1000</button>
+                <button class="btn btn-secondary btn-sm" onclick="driftPreset(2000000, 0.00000025, 80)">習題 E10：200萬隻蚊子</button>
+              </div>
+            </div>
+            <div class="tool-split">
+              <div class="tool-controls">
+                <div class="field-group">
+                  <label class="field-label" for="drift-n">族群大小 N（個體數）</label>
+                  <input type="number" id="drift-n" min="2" max="5000000" step="1" value="20" oninput="updateDriftTheory()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="drift-p0">初始等位基因頻率 p₀（0–1）</label>
+                  <input type="number" id="drift-p0" min="0.0000001" max="0.9999999" step="0.05" value="0.5" oninput="updateDriftTheory()">
+                </div>
+                <div class="field-row">
+                  <div class="field-group">
+                    <label class="field-label" for="drift-gens">模擬世代數</label>
+                    <input type="number" id="drift-gens" min="10" max="300" step="10" value="80">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="drift-pops">同時模擬族群數</label>
+                    <input type="number" id="drift-pops" min="1" max="8" step="1" value="5">
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="drift-mu">突變率 μ（預設 10⁻⁶）</label>
+                  <input type="number" id="drift-mu" min="0" max="0.01" step="0.000001" value="0.000001" oninput="updateDriftTheory()">
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" onclick="runDriftSim()">重新執行隨機模擬</button>
+                </div>
+              </div>
+              <div class="tool-output">
+                <div class="kpi-grid">
+                  <div class="kpi-tile">
+                    <div class="kpi-label">每代預期新突變數 2Nμ</div>
+                    <div class="kpi-value" id="drift-out-2nmu">0.00004</div>
+                    <div class="kpi-note">基因拷貝總數 = 2N</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">新中性突變固定機率 1/(2N)</div>
+                    <div class="kpi-value" id="drift-out-pfix">2.50%</div>
+                    <div class="kpi-note" id="drift-out-ploss">淘汰機率 97.50%</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">平均固定所需世代數 4N</div>
+                    <div class="kpi-value" id="drift-out-t">80 代</div>
+                    <div class="kpi-note">僅計算成功固定者</div>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <div class="kpi-label">等位基因頻率 p 隨世代變化軌跡（隨機抽樣誤差）</div>
+                  <svg id="drift-svg" class="chart-svg" viewBox="0 0 520 230" aria-label="遺傳漂變軌跡折線圖"></svg>
+                </div>
+                <div id="drift-events" class="notice-box notice-info">點擊「重新執行隨機模擬」觀察各族群固定（p=1）或消失（p=0）的世代。</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tool 27.3: Migration -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 27-3：遷徙與基因流計算機（Migration / Gene Flow）</h3>
+                <p class="tool-sub">單向遷徙模型：計算混合族群（Conglomerate population）的新頻率 pC 與變化量 ΔpC</p>
+              </div>
+            </div>
+            <div class="tool-split">
+              <div class="tool-controls">
+                <div class="field-group">
+                  <label class="field-label" for="mig-mode">遷徙率 m 輸入方式</label>
+                  <select id="mig-mode" onchange="toggleMigMode()">
+                    <option value="direct">直接輸入遷徙率 m（0–1）</option>
+                    <option value="counts">由移民人數與原有族群人數換算 m</option>
+                  </select>
+                </div>
+                <div class="field-group" id="mig-wrap-m">
+                  <label class="field-label" for="mig-m">遷徙率 m（移民佔混合後族群比例）</label>
+                  <input type="number" id="mig-m" min="0" max="1" step="0.01" value="0.2" oninput="calcMigration()">
+                </div>
+                <div class="field-row" id="mig-wrap-counts" style="display:none;">
+                  <div class="field-group">
+                    <label class="field-label" for="mig-nd">移入個體數（Donor）</label>
+                    <input type="number" id="mig-nd" min="0" step="1" value="25" oninput="calcMigration()">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="mig-nr">受體原有個體數（Recipient）</label>
+                    <input type="number" id="mig-nr" min="1" step="1" value="100" oninput="calcMigration()">
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field-group">
+                    <label class="field-label" for="mig-pd">供應族群頻率 pD（Donor）</label>
+                    <input type="number" id="mig-pd" min="0" max="1" step="0.01" value="0.8" oninput="calcMigration()">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="mig-pr">受體原頻率 pR（Recipient）</label>
+                    <input type="number" id="mig-pr" min="0" max="1" step="0.01" value="0.3" oninput="calcMigration()">
+                  </div>
+                </div>
+                <div class="formula-box">
+                  pC = (1 - m)·pR + m·pD<br>
+                  ΔpC = pC - pR = m·(pD - pR)
+                </div>
+              </div>
+              <div class="tool-output">
+                <div class="kpi-grid">
+                  <div class="kpi-tile">
+                    <div class="kpi-label">遷徙率 m</div>
+                    <div class="kpi-value" id="mig-out-m">0.2000</div>
+                    <div class="kpi-note">m = N_migrants / N_total</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">混合後頻率 pC</div>
+                    <div class="kpi-value" id="mig-out-pc">0.4000</div>
+                    <div class="kpi-note">向供應族群移動</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">等位基因頻率變化量 ΔpC</div>
+                    <div class="kpi-value" id="mig-out-dp">+0.1000</div>
+                    <div class="kpi-note">雙向遷徙會使族群間差異縮小</div>
+                  </div>
+                </div>
+                <div class="chart-box" style="min-height: 150px;">
+                  <div class="kpi-label">等位基因頻率移動示意（pR → pC → pD）</div>
+                  <svg id="mig-svg" class="chart-svg" viewBox="0 0 460 110" aria-label="遷徙頻率移動示意圖"></svg>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tool 27.4: Microevolution Mechanisms -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 27-4：微演化機制比較互動表（Table 27.1）</h3>
+                <p class="tool-sub">點選五種機制，立即檢視對等位基因頻率、基因型頻率、適應性與多樣性的影響</p>
+              </div>
+            </div>
+            <div class="btn-row" id="micro-btns">
+              <button class="choice-chip selected" onclick="selectMicro('mutation', this)">突變（Mutation）</button>
+              <button class="choice-chip" onclick="selectMicro('selection', this)">天擇（Natural Selection）</button>
+              <button class="choice-chip" onclick="selectMicro('drift', this)">遺傳漂變（Genetic Drift）</button>
+              <button class="choice-chip" onclick="selectMicro('migration', this)">遷徙（Migration / Gene Flow）</button>
+              <button class="choice-chip" onclick="selectMicro('nonrandom', this)">非隨機交配（Nonrandom Mating）</button>
+            </div>
+            <div class="panel" id="micro-detail" style="background: var(--background);"></div>
+            <div class="data-table-wrap">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>演化機制</th>
+                    <th>改變等位基因頻率？</th>
+                    <th>改變基因型頻率？</th>
+                    <th>能穩定帶來適應性？</th>
+                    <th>核心考點備註</th>
+                  </tr>
+                </thead>
+                <tbody id="micro-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Ch 27 Quiz -->
+      <section id="ch27-quiz" class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">第 27 章<strong>隨堂練習</strong>（5 題）</h2>
+          <span class="section-kicker">作答後立即顯示詳解與計分</span>
+        </div>
+        <div class="quiz-header-bar">
+          <div>本章得分：<strong class="mono-num" id="quiz-score-ch27">0 / 5</strong></div>
+          <button class="btn btn-secondary btn-sm" onclick="resetChapterQuiz('ch27', this)">重置本章測驗</button>
+        </div>
+        <div class="quiz-list" id="quiz-list-ch27"></div>
+      </section>
+    </main>
+
+    <!-- ==================== CHAPTER 28 ==================== -->
+    <main id="panel-ch28" class="chapter-panel">
+      <div class="sub-nav">
+        <button class="sub-pill active" onclick="scrollToEl('ch28-notes', this)">一、重點整理（28.1–28.6）</button>
+        <button class="sub-pill" onclick="scrollToEl('ch28-tools', this)">二、互動工具（4 項）</button>
+        <button class="sub-pill" onclick="scrollToEl('ch28-quiz', this)">三、章節練習題（5 題）</button>
+      </div>
+
+      <!-- Ch 28 Notes -->
+      <section id="ch28-notes" class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">第 28 章<strong>重點整理</strong>：複雜與數量性狀（Complex &amp; Quantitative Traits）</h2>
+          <span class="section-kicker">依課程 28.1–28.6 順序排列</span>
+        </div>
+        <div class="notes-grid" id="notes-list-ch28"></div>
+      </section>
+
+      <!-- Ch 28 Tools -->
+      <section id="ch28-tools" class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">第 28 章<strong>互動模擬與統計計算工具</strong></h2>
+          <span class="section-kicker">生物統計、相關分析、多基因模擬與遺傳率</span>
+        </div>
+        <div class="tools-stack">
+
+          <!-- Tool 28.1: Mean, Variance, SD & Normal Distribution -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 28-1：平均數、變異數與標準差計算機（Mean, Variance &amp; SD）</h3>
+                <p class="tool-sub">輸入次數分配表（數值與個體數），計算樣本變異數 V_X（分母 N-1）並繪製 ±1、±2、±3 SD 常態分布</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" onclick="loadDistPreset('students')">載入參考範例（大學生身高分布）</button>
+                <button class="btn btn-secondary btn-sm" onclick="addDistRow()">+ 新增區間</button>
+              </div>
+            </div>
+            <div class="tool-split">
+              <div class="tool-controls">
+                <div class="data-table-wrap">
+                  <table class="clean-table">
+                    <thead>
+                      <tr>
+                        <th>區間數值 X</th>
+                        <th>個體數 f（次數）</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dist-rows"></tbody>
+                  </table>
+                </div>
+                <div class="formula-box">
+                  X̄ = Σ(f·X) / N<br>
+                  V_X = Σ f·(X - X̄)² / (N - 1)<br>
+                  SD = √V_X
+                </div>
+              </div>
+              <div class="tool-output">
+                <div class="kpi-grid">
+                  <div class="kpi-tile">
+                    <div class="kpi-label">總樣本數 N</div>
+                    <div class="kpi-value" id="dist-out-n">82</div>
+                    <div class="kpi-note">自由度 N - 1</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">平均數 X̄</div>
+                    <div class="kpi-value" id="dist-out-mean">67.50</div>
+                    <div class="kpi-note">常態分布中心</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">變異數 V_X</div>
+                    <div class="kpi-value" id="dist-out-var">9.00</div>
+                    <div class="kpi-note">具可累加性（Additive）</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">標準差 SD</div>
+                    <div class="kpi-value" id="dist-out-sd">3.00</div>
+                    <div class="kpi-note" id="dist-out-ranges">±1 SD: 64.5–70.5</div>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <div class="kpi-label">次數分配直方圖與常態分布範圍（68.3% / 95.4% / 99.7%）</div>
+                  <svg id="dist-svg" class="chart-svg" viewBox="0 0 520 240" aria-label="常態分布與標準差範圍圖"></svg>
+                </div>
+                <div class="notice-box notice-info" id="dist-range-summary"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tool 28.2: Covariance & Correlation -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 28-2：共變異數與相關係數計算機（Covariance &amp; Correlation）</h3>
+                <p class="tool-sub">輸入成對數據（X, Y），計算 CoV(X, Y)、相關係數 r 與自由度 df = N − 2</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" onclick="loadCorrPreset('parentOffspring')">參考範例：親代與子代數值</button>
+                <button class="btn btn-secondary btn-sm" onclick="addCorrRow()">+ 新增配對數據</button>
+              </div>
+            </div>
+            <div class="tool-split">
+              <div class="tool-controls">
+                <div class="data-table-wrap">
+                  <table class="clean-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>變數 X</th>
+                        <th>變數 Y</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="corr-rows"></tbody>
+                  </table>
+                </div>
+                <div class="formula-box">
+                  CoV(X, Y) = Σ[(Xᵢ - X̄)(Yᵢ - Ȳ)] / (N - 1)<br>
+                  r = CoV(X, Y) / (SD_X · SD_Y)<br>
+                  df = N - 2
+                </div>
+              </div>
+              <div class="tool-output">
+                <div class="kpi-grid">
+                  <div class="kpi-tile">
+                    <div class="kpi-label">共變異數 CoV(X, Y)</div>
+                    <div class="kpi-value" id="corr-out-cov">0.00</div>
+                    <div class="kpi-note" id="corr-out-means">X̄ = 0, Ȳ = 0</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">相關係數 r</div>
+                    <div class="kpi-value" id="corr-out-r">0.000</div>
+                    <div class="kpi-note">範圍介於 -1 到 +1</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">自由度 df = N - 2</div>
+                    <div class="kpi-value" id="corr-out-df">6</div>
+                    <div class="kpi-note" id="corr-out-n">成對樣本 N = 8</div>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <div class="kpi-label">變數 X 與 Y 散布圖（Scatter Plot）</div>
+                  <svg id="corr-svg" class="chart-svg" viewBox="0 0 480 230" aria-label="成對數據散布圖"></svg>
+                </div>
+                <div class="notice-box notice-warn">
+                  <strong>統計學鐵律提醒：</strong>「相關係數 r 顯著（有相關） ≠ 具有因果關係」！在親屬體重或身高比較中，母體與子代（或同一群體）可能因為<strong>共享相同環境（Shared environment）</strong>（如吃同一片牧場的草、相同營養條件）而呈現高度正相關，不能直接視為純基因決定。
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tool 28.3: Polygenic Inheritance Simulator -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 28-3：多基因遺傳模擬器（Polygenic Inheritance）</h3>
+                <p class="tool-sub">調整控制性狀的基因對數 n 與環境變異大小，觀察表型分布如何從離散階梯趨向連續常態分布</p>
+              </div>
+            </div>
+            <div class="tool-split">
+              <div class="tool-controls">
+                <div class="field-group">
+                  <label class="field-label" for="poly-n">基因對數 n（全異型合子雜交，如 n=3 為 AaBbCc × AaBbCc）</label>
+                  <div class="slider-pair">
+                    <input type="range" id="poly-n" min="1" max="5" step="1" value="2" oninput="updatePoly()">
+                    <span class="mono-num" id="poly-n-label">n = 2 對</span>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="poly-env">環境變異干擾程度（Environmental Variance V_E）</label>
+                  <div class="slider-pair">
+                    <input type="range" id="poly-env" min="0" max="100" step="5" value="25" oninput="updatePoly()">
+                    <span class="mono-num" id="poly-env-label">25%</span>
+                  </div>
+                </div>
+                <div class="analogy-callout">
+                  <strong>課本邏輯：</strong>每個有效等位基因（Additive allele）像「往天平放法碼」。當基因對數 n 增加（1→2→3…），表型類別數（2n + 1）隨之倍增；再疊加環境因素這層「柔焦濾鏡」，各基因型表型彼此重疊（overlap），使棋盤方格無法解析，最終呈連續鐘形常態分布。
+                </div>
+              </div>
+              <div class="tool-output">
+                <div class="kpi-grid">
+                  <div class="kpi-tile">
+                    <div class="kpi-label">基因型表型類數 (2n + 1)</div>
+                    <div class="kpi-value" id="poly-out-classes">5 類</div>
+                    <div class="kpi-note">從 0 到 2n 個加分等位基因</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">極端同型合子機率 (1/4)ⁿ</div>
+                    <div class="kpi-value" id="poly-out-ext">1/16</div>
+                    <div class="kpi-note" id="poly-out-pct">6.25%（全顯或全隱）</div>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <div class="kpi-label">子代表型機率分布（長條：基因型離散比例｜曲線：疊加環境變異後連續化）</div>
+                  <svg id="poly-svg" class="chart-svg" viewBox="0 0 500 220" aria-label="多基因累加分布圖"></svg>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tool 28.4: Realized Heritability -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 28-4：實際狹義遺傳率計算機（Realized Narrow-Sense Heritability）</h3>
+                <p class="tool-sub">人工選種公式 R = h²_N · S：輸入族群平均、親代平均與子代平均，計算選擇差 S、選擇反應 R 與 h²_N</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" onclick="loadHeritPreset()">課本例：馬鈴薯重量（h²_N = 0.42）</button>
+              </div>
+            </div>
+            <div class="tool-split">
+              <div class="tool-controls">
+                <div class="field-group">
+                  <label class="field-label" for="herit-mode">計算目標</label>
+                  <select id="herit-mode" onchange="toggleHeritMode()">
+                    <option value="calcH">已知子代平均 X̄₀，反求狹義遺傳率 h²_N</option>
+                    <option value="predictXo">已知狹義遺傳率 h²_N，預測子代平均 X̄₀</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <div class="field-group">
+                    <label class="field-label" for="herit-x">原族群平均 X̄</label>
+                    <input type="number" id="herit-x" step="0.01" value="1.4" oninput="calcHeritability()">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="herit-xp">選中親代平均 X̄ₚ</label>
+                    <input type="number" id="herit-xp" step="0.01" value="2.0" oninput="calcHeritability()">
+                  </div>
+                </div>
+                <div class="field-group" id="herit-wrap-xo">
+                  <label class="field-label" for="herit-xo">子代平均 X̄₀</label>
+                  <input type="number" id="herit-xo" step="0.01" value="1.65" oninput="calcHeritability()">
+                </div>
+                <div class="field-group" id="herit-wrap-h" style="display:none;">
+                  <label class="field-label" for="herit-h">狹義遺傳率 h²_N（0–1）</label>
+                  <input type="number" id="herit-h" min="0" max="1" step="0.01" value="0.42" oninput="calcHeritability()">
+                </div>
+                <div class="formula-box">
+                  S（選擇差）= X̄ₚ - X̄<br>
+                  R（選擇反應）= X̄₀ - X̄<br>
+                  R = h²_N · S  ⇒  h²_N = R / S
+                </div>
+              </div>
+              <div class="tool-output">
+                <div class="kpi-grid">
+                  <div class="kpi-tile">
+                    <div class="kpi-label">選擇差 S (Selection differential)</div>
+                    <div class="kpi-value" id="herit-out-s">0.60</div>
+                    <div class="kpi-note">X̄ₚ - X̄</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">選擇反應 R (Response)</div>
+                    <div class="kpi-value" id="herit-out-r">0.25</div>
+                    <div class="kpi-note">X̄₀ - X̄</div>
+                  </div>
+                  <div class="kpi-tile">
+                    <div class="kpi-label">狹義遺傳率 h²_N</div>
+                    <div class="kpi-value" id="herit-out-h2">0.42</div>
+                    <div class="kpi-note" id="herit-out-xo-note">h²_N = V_A / V_P</div>
+                  </div>
+                </div>
+                <div id="herit-status" class="notice-box notice-info">
+                  依來源馬鈴薯選種例題：原平均 1.4 磅、親代選種 2.0 磅、h²_N = 0.42，預測子代平均 X̄₀ = 1.4 + 0.42 × (2.0 - 1.4) = 1.65 磅。
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Ch 28 Quiz -->
+      <section id="ch28-quiz" class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">第 28 章<strong>隨堂練習</strong>（5 題）</h2>
+          <span class="section-kicker">作答後立即顯示詳解與計分</span>
+        </div>
+        <div class="quiz-header-bar">
+          <div>本章得分：<strong class="mono-num" id="quiz-score-ch28">0 / 5</strong></div>
+          <button class="btn btn-secondary btn-sm" onclick="resetChapterQuiz('ch28', this)">重置本章測驗</button>
+        </div>
+        <div class="quiz-list" id="quiz-list-ch28"></div>
+      </section>
+    </main>
+
+    <!-- ==================== CHAPTER 29 ==================== -->
+    <main id="panel-ch29" class="chapter-panel">
+      <div class="sub-nav">
+        <button class="sub-pill active" onclick="scrollToEl('ch29-notes', this)">一、重點整理（29.1–29.3）</button>
+        <button class="sub-pill" onclick="scrollToEl('ch29-tools', this)">二、互動工具（4 項）</button>
+        <button class="sub-pill" onclick="scrollToEl('ch29-quiz', this)">三、章節練習題（5 題）</button>
+      </div>
+
+      <!-- Ch 29 Notes -->
+      <section id="ch29-notes" class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">第 29 章<strong>重點整理</strong>：演化遺傳學（Evolutionary Genetics）</h2>
+          <span class="section-kicker">依課程 29.1–29.3 順序排列</span>
+        </div>
+        <div class="notes-grid" id="notes-list-ch29"></div>
+      </section>
+
+      <!-- Ch 29 Tools -->
+      <section id="ch29-tools" class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">第 29 章<strong>互動判別與演化建樹工具</strong></h2>
+          <span class="section-kicker">生殖隔離、種化模式、同源基因與 UPGMA 演算法</span>
+        </div>
+        <div class="tools-stack">
+
+          <!-- Tool 29.1: Reproductive Isolation Classifier -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 29-1：生殖隔離分類挑戰（Reproductive Isolation Classifier）</h3>
+                <p class="tool-sub">依據來源 29.1 機制：將情境歸類為合子前隔離（5 種）或合子後隔離（3 種）</p>
+              </div>
+              <div class="score-summary-chip">分類得分：<span class="mono-num" id="iso-score">0 / 8</span></div>
+            </div>
+            <div class="scenario-box">
+              <div class="kpi-label">題目情境（<span class="mono-num" id="iso-progress">1 / 8</span>）</div>
+              <div id="iso-prompt" style="font-size: 1.05rem; font-weight: 500;"></div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" onclick="isoPrev()">上一題</button>
+                <button class="btn btn-secondary btn-sm" onclick="isoNext()">下一題</button>
+              </div>
+            </div>
+            <div class="tool-split">
+              <div class="field-group">
+                <label class="field-label">合子前隔離（Prezygotic — 阻止受精形成合子）</label>
+                <div class="choice-grid" id="iso-pre-choices"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">合子後隔離（Postzygotic — 受精後雜交後代受阻）</label>
+                <div class="choice-grid" id="iso-post-choices"></div>
+              </div>
+            </div>
+            <div id="iso-feedback" class="notice-box notice-info">請點選上方最符合該情境的隔離機制進行判斷。</div>
+          </article>
+
+          <!-- Tool 29.2: Speciation Mode & Path Classifier -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 29-2：種化模式與演化路徑判斷（Speciation Mode &amp; Path）</h3>
+                <p class="tool-sub">判讀異域（Allopatric）、鄰域（Parapatric）、同域（Sympatric）種化，並區分前進與分支演化</p>
+              </div>
+              <div class="score-summary-chip">判斷得分：<span class="mono-num" id="spec-score">0 / 5</span></div>
+            </div>
+            <div class="scenario-box">
+              <div class="kpi-label">案例分析（<span class="mono-num" id="spec-progress">1 / 5</span>）</div>
+              <div id="spec-prompt" style="font-size: 1.05rem; font-weight: 500;"></div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" onclick="specPrev()">上一案</button>
+                <button class="btn btn-secondary btn-sm" onclick="specNext()">下一案</button>
+              </div>
+            </div>
+            <div class="tool-split">
+              <div class="field-group">
+                <label class="field-label">步驟 1：選擇地理種化模式</label>
+                <div class="choice-grid" id="spec-mode-choices">
+                  <button class="choice-chip" onclick="pickSpec('mode', 'allopatric', this)">異域種化（Allopatric）</button>
+                  <button class="choice-chip" onclick="pickSpec('mode', 'parapatric', this)">鄰域種化（Parapatric）</button>
+                  <button class="choice-chip" onclick="pickSpec('mode', 'sympatric', this)">同域種化（Sympatric）</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">步驟 2：此種化過程屬於哪種演化路徑？</label>
+                <div class="choice-grid" id="spec-path-choices">
+                  <button class="choice-chip" onclick="pickSpec('path', 'cladogenesis', this)">分支演化（Cladogenesis）</button>
+                  <button class="choice-chip" onclick="pickSpec('path', 'anagenesis', this)">前進演化（Anagenesis）</button>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="checkSpec()">提交判斷</button>
+            </div>
+            <div id="spec-feedback" class="notice-box notice-info">請同時選出「種化模式」與「演化路徑」後點擊提交判斷。</div>
+          </article>
+
+          <!-- Tool 29.3: Orthologs vs Paralogs -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 29-3：直系同源與旁系同源判斷（Orthologs vs. Paralogs）</h3>
+                <p class="tool-sub">以課本血紅蛋白（Hemoglobin）基因家族為例，判斷兩個基因的同源類型與其演化學意義</p>
+              </div>
+              <div class="score-summary-chip">判斷得分：<span class="mono-num" id="ortho-score">0 / 4</span></div>
+            </div>
+            <div class="scenario-box">
+              <div class="kpi-label">基因配對比對題（<span class="mono-num" id="ortho-progress">1 / 4</span>）</div>
+              <div id="ortho-prompt" style="font-size: 1.05rem; font-weight: 500;"></div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" onclick="orthoPrev()">上一題</button>
+                <button class="btn btn-secondary btn-sm" onclick="orthoNext()">下一題</button>
+              </div>
+            </div>
+            <div class="tool-split">
+              <div class="field-group">
+                <label class="field-label">1. 兩者的同源關係</label>
+                <div class="choice-grid" id="ortho-type-choices">
+                  <button class="choice-chip" onclick="pickOrtho('type', 'ortholog', this)">直系同源基因（Orthologs）</button>
+                  <button class="choice-chip" onclick="pickOrtho('type', 'paralog', this)">旁系同源基因（Paralogs）</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">2. 兩者的分歧事件反映什麼？</label>
+                <div class="choice-grid" id="ortho-event-choices">
+                  <button class="choice-chip" onclick="pickOrtho('event', 'speciation', this)">物種分化（Speciation）</button>
+                  <button class="choice-chip" onclick="pickOrtho('event', 'duplication', this)">基因重複（Gene duplication）</button>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="checkOrtho()">檢查答案</button>
+            </div>
+            <div id="ortho-feedback" class="notice-box notice-info">選擇同源類型與對應事件後點擊檢查答案。</div>
+          </article>
+
+          <!-- Tool 29.4: UPGMA Phylogenetic Tree Builder -->
+          <article class="tool-card">
+            <div class="tool-header">
+              <div>
+                <h3 class="tool-title">工具 29-4：簡易親緣關係樹建構器（UPGMA 演算法）</h3>
+                <p class="tool-sub">輸入物種間的鹼基取代差異數矩陣，以 UPGMA 逐輪合併並繪製親緣樹狀圖</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" onclick="loadUpgmaPreset('primates')">課本例：靈長類 10,000 bp</button>
+                <button class="btn btn-secondary btn-sm" onclick="loadUpgmaPreset('four')">自訂 4 物種範例</button>
+              </div>
+            </div>
+            <div class="tool-split">
+              <div class="tool-controls">
+                <div class="field-row">
+                  <div class="field-group">
+                    <label class="field-label" for="upgma-count">物種數量（3–5）</label>
+                    <select id="upgma-count" onchange="resizeUpgma()">
+                      <option value="3">3 個物種</option>
+                      <option value="4">4 個物種</option>
+                      <option value="5" selected>5 個物種</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="upgma-bp">比對序列總長 (bp)（0 代表直接顯示差異數）</label>
+                    <input type="number" id="upgma-bp" min="0" step="100" value="10000" oninput="runUpgma()">
+                  </div>
+                </div>
+                <div class="data-table-wrap">
+                  <table class="clean-table" id="upgma-matrix-table"></table>
+                </div>
+                <div class="formula-box" id="upgma-steps"></div>
+              </div>
+              <div class="tool-output">
+                <div class="chart-box" style="min-height: 290px;">
+                  <div class="kpi-label">UPGMA 親緣關係樹狀圖（Phenogram / 節點標示分攤後差異與百分比）</div>
+                  <svg id="upgma-svg" class="chart-svg" viewBox="0 0 540 270" aria-label="UPGMA 親緣關係樹狀圖"></svg>
+                </div>
+                <div class="notice-box notice-info">
+                  <strong>課本公式提示（Figure 29.8）：</strong>UPGMA 假設分子鐘呈線性，兩群合併時先取「群間平均差異數」，再「除以 2」分攤到兩條分支，若提供總鹼基數（如 10,000 bp），則換算差異百分比 = (差異數 ÷ 2 ÷ 總鹼基數) × 100%。
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Ch 29 Quiz -->
+      <section id="ch29-quiz" class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">第 29 章<strong>隨堂練習</strong>（5 題）</h2>
+          <span class="section-kicker">作答後立即顯示詳解與計分</span>
+        </div>
+        <div class="quiz-header-bar">
+          <div>本章得分：<strong class="mono-num" id="quiz-score-ch29">0 / 5</strong></div>
+          <button class="btn btn-secondary btn-sm" onclick="resetChapterQuiz('ch29', this)">重置本章測驗</button>
+        </div>
+        <div class="quiz-list" id="quiz-list-ch29"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>內容依據課程第 27、28、29 章講義與課堂整理編製｜繁體中文互動版</span>
+      <span>進度與測驗紀錄自動保存於學習狀態</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ==================== DATA: STUDY NOTES (STRICTLY FROM SOURCES) ==================== */
+    const NOTES_DATA = {
+      ch27: [
+        {
+          sec: `27.1`,
+          title: `基因庫、多態性與哈溫平衡（Genes in Populations & Hardy-Weinberg Equation）`,
+          level: `核心考點`,
+          body: `
+            <div class="analogy-callout"><strong>核心概念：</strong>把<strong>族群（Population）</strong>想像成同一座城市裡能互相通婚的同種生物個體；<strong>基因庫（Gene pool）</strong>是整座城市所有等位基因拷貝的總集合。<strong>哈溫平衡（Hardy-Weinberg equilibrium）</strong>則是沒有演化的「靜止基準線（虛無假設）」。</div>
+            <ul>
+              <li><strong>單態性（Monomorphic）vs. 多態性（Polymorphic）</strong>：某基因座若單一等位基因頻率<strong>達到 ≥ 99%</strong>（嚴格標準；寬鬆標準為 95%），視為單態性；若普遍存在兩個或以上等位基因（次要等位基因 &gt; 1%），稱為多態性（課本實例：夏威夷笑面蜘蛛 <em>Theridion grallator</em>）。</li>
+              <li><strong>單核苷酸多態性（SNP）</strong>：DNA 中單一鹼基對的改變，佔人類 DNA 變異的 90% 以上。課本實例（人類 β-珠蛋白基因）：正常 <code>Hb^A</code> 為 <code>ACTCCTGAGGAA</code>，第 7 鹼基突變（A→T）成鐮刀型貧血 <code>Hb^S</code>；若發生 5-bp 缺失則成功能喪失等位基因。</li>
+              <li><strong>課本 100 隻青蛙例題</strong>：64 隻深綠（GG）、32 隻中綠（Gg）、4 隻淺綠（gg），二倍體共有 200 個等位基因拷貝。<code>q = [32 + 2(4)] / 200 = 0.2</code>，<code>p = 1 - 0.2 = 0.8</code>；基因型頻率分別為 p²=0.64、2pq=0.32、q²=0.04。</li>
+              <li><strong>必考例題</strong>：囊腫性纖維化（Cystic fibrosis）發病率 <code>q² = 1/2500 = 0.0004</code> ⇒ <code>q = 0.02</code>，<code>p = 0.98</code>，健康帶原者 <code>2pq = 2 × 0.98 × 0.02 = 0.0392 (3.92%)</code>。</li>
+              <li><strong>哈溫平衡 5 大前提條件</strong>：無新突變（No new mutations）、無遺傳漂變（族群無限大）、無遷徙（No migration）、無天擇（No natural selection）、隨機交配（Random mating）。（亦可用卡方檢定 χ² 比對觀察值與理論期望值，如東格陵蘭因紐特人 MN 血型）。</li>
+            </ul>
+            <div class="formula-box">p + q = 1  |  (p + q)² = p² + 2pq + q² = 1  |  三等位基因（如 ABO 血型）：(p + q + r)² = 1</div>
+          `
+        },
+        {
+          sec: `27.2`,
+          title: `微演化總覽（Overview of Microevolution）`,
+          level: `選擇填空常客`,
+          body: `
+            <div class="analogy-callout"><strong>核心概念：</strong><strong>微演化（Microevolution）</strong>是指族群的基因庫（等位基因頻率）從一代傳到下一代時發生改變。<strong>新突變（Mutation）</strong>是唯一能憑空產生全新等位基因的來源，但因突變率極低（約 10⁻⁶，每百萬拷貝約 1 次），無法單獨在短時間內大幅改變基因頻率。</div>
+            <ul>
+              <li><strong>四大推動引擎（Alter Existing Genetic Variation）</strong>：天擇（Natural selection）、遺傳漂變（Genetic drift）、遷徙（Migration / Gene flow）、非隨機交配（Nonrandom mating）。</li>
+              <li><strong>關鍵辨析</strong>：非隨機交配<strong>只改變基因型頻率，不改變等位基因頻率</strong>；<strong>天擇</strong>是唯一能穩定帶來適應性（Adaptation）的機制。</li>
+            </ul>
+          `
+        },
+        {
+          sec: `27.3`,
+          title: `天擇與四種選擇模式（Natural Selection）`,
+          level: `核心考點`,
+          body: `
+            <ul>
+              <li><strong>達爾文相對適應度（Relative fitness, w）與平均適應度（w̄）</strong>：最成功基因型設為 <code>w = 1.0</code>；選擇係數（Selection coefficient）<code>s = 1 - w</code>。</li>
+              <li><strong>模式一：方向性選擇（Directional selection）</strong>：偏好單一極端表現型，可能使有利基因固定（頻率達 1.0）。實例：埃及斑蚊對 DDT 抗藥性（穀胱甘肽-S-轉移酶基因，7 代近 100%）；達爾文雀（<em>Geospiza fortis</em>）1977 年大旱後只剩大硬種子，平均鳥喙深度從約 9.2 mm 增至 9.8 mm。</li>
+              <li><strong>模式二：平衡選擇（Balancing selection）</strong>：維持穩定多態性。包含：
+                <br>(1) <strong>異型合子優勢（Heterozygote advantage）</strong>：如人類 <code>Hb^A Hb^S</code> 在瘧疾盛行區適應度最高，維持西非 <code>Hb^S</code> 約 10%–13% 頻率；平衡頻率 <code>p = s_aa / (s_AA + s_aa)</code>、<code>q = s_AA / (s_AA + s_aa)</code>。
+                <br>(2) <strong>負頻率依賴選擇（Negative frequency-dependent selection）</strong>：稀有者佔優勢（例：接骨木花蘭黃花與紅花多態性）。
+              </li>
+              <li><strong>模式三：分歧性選擇（Disruptive / Diversifying selection）</strong>：在異質性環境中同時偏好兩端極端表現型，淘汰中間型。</li>
+              <li><strong>模式四：穩定性選擇（Stabilizing selection）</strong>：偏好中間型表現型，淘汰兩端極端型。</li>
+            </ul>
+            <div class="formula-box">w̄ = p²·w_AA + 2pq·w_Aa + q²·w_aa  |  異型合子優勢平衡：p = s_aa / (s_AA + s_aa)</div>
+          `
+        },
+        {
+          sec: `27.4`,
+          title: `遺傳漂變、瓶頸效應與創始者效應（Genetic Drift）`,
+          level: `核心考點`,
+          body: `
+            <div class="analogy-callout"><strong>核心概念：</strong><strong>遺傳漂變（Genetic drift）</strong>是世代間隨機抽樣誤差造成的頻率波動，方向完全隨機（不看基因好壞），長期必定走向單態性（固定 fixation 或消失 loss），族群 N 越小效應越劇烈。</div>
+            <ul>
+              <li><strong>三大公式</strong>：每代新突變數 <code>2Nμ</code>；新中性突變最終固定機率 <code>1 / (2N)</code>（淘汰機率 <code>1 - 1/(2N)</code>）；若成功固定，平均所需世代數 <code>t = 4N</code>。</li>
+              <li><strong>瓶頸效應（Bottleneck effect）</strong>：無地理遷徙，因天災或獵殺使原地族群驟減（實例：<strong>非洲獵豹 African cheetah</strong> 約 10,000–12,000 年前經歷嚴重瓶頸，遺傳多樣性極低）。</li>
+              <li><strong>創始者效應（Founder effect）</strong>：少數個體發生<strong>地理遷徙</strong>到新地點建立殖民地（實例：<strong>賓州舊秩序阿米什人 Old Order Amish</strong> 由 3 對夫妻建立，日後 8000 人中 Ellis-van Creveld 侏儒症發病率高達 7%）。</li>
+            </ul>
+            <div class="formula-box">預期新突變數 = 2Nμ  |  固定機率 = 1/(2N)  |  平均固定時間 t = 4N 代</div>
+          `
+        },
+        {
+          sec: `27.5`,
+          title: `遷徙與基因流（Migration / Gene Flow）`,
+          level: `選擇填空常客`,
+          body: `
+            <ul>
+              <li><strong>單向遷徙（Unidirectional migration）</strong>：供應族群（Donor, pD）以比例 m 移入受體族群（Recipient, pR），混合族群新頻率 <code>pC = (1 - m)pR + m·pD</code>，變化量 <code>ΔpC = m(pD - pR)</code>。</li>
+              <li><strong>雙向遷徙（Bidirectional migration）</strong>：縮小兩族群之間的遺傳差異，使彼此基因頻率趨於相似，並增加單一族群內部的遺傳多樣性。</li>
+            </ul>
+          `
+        },
+        {
+          sec: `27.6`,
+          title: `非隨機交配與遺傳負荷（Nonrandom Mating & Genetic Load）`,
+          level: `核心考點`,
+          body: `
+            <ul>
+              <li><strong>選型交配（Assortative mating）與近親交配（Inbreeding）</strong>：近親繁殖使<strong>同型合子比例上升、異型合子比例下降</strong>，但<strong>不改變等位基因頻率</strong>；有害隱性基因顯現會導致<strong>近交衰退（Inbreeding depression）</strong>。</li>
+              <li><strong>近親繁殖係數（Inbreeding coefficient, F）</strong>：計算共同祖先路徑人數 n，公式為 <code>F = Σ (1/2)ⁿ (1 + F_A)</code>（例：VII-1 兩條各含 5 人的路徑得 <code>F = (1/2)⁵(1+0.03) + (1/2)⁵(1+0) = 0.063</code>）。</li>
+              <li><strong>遺傳負荷（Genetic load）8 大來源</strong>：突變（Mutation）、染色體分離（Segregation，如異型合子優勢產生低適應度同型合子）、基因重組（Recombination）、異質性環境（Heterogeneous environments）、減數分裂驅動（Meiotic drive）、母胎不相容（Maternal-fetal incompatibility，如人類 Rh 陰性母親 <code>dd</code> 懷 Rh 陽性胎兒 <code>Dd</code> 引發新生兒溶血症）、有限族群（Finite population）、遷徙（Migration）。</li>
+            </ul>
+          `
+        },
+        {
+          sec: `27.7 & 指標`,
+          title: `新遺傳變異來源、DNA 指紋與遺傳多樣性指標`,
+          level: `核心考點`,
+          body: `
+            <ul>
+              <li><strong>新基因與變異來源</strong>：突變率（Mutation rate）、真核生物<strong>外顯子洗牌（Exon shuffling）</strong>、跨物種<strong>水平基因轉移（Horizontal gene transfer, HGT）</strong>（例：細菌抗藥性基因轉移至不同菌種）、重複序列變異（微衛星 Microsatellites / 小衛星 Minisatellites）。</li>
+              <li><strong>DNA 指紋技術（DNA fingerprinting / profiling）</strong>：利用 PCR 擴增具長度變異的微衛星並螢光標記電泳產生峰值圖譜，兩大應用：<strong>個體身分鑑定（如法醫學）</strong>與<strong>親緣關係檢測（如親子鑑定、評估近交衰退）</strong>。</li>
+              <li><strong>課堂遺傳多樣性指標與單倍型歧異度（Haplotype diversity, H）</strong>：
+                <br>• 多形性基因座比例 <code>P = 多形性基因座數 / 總檢測基因座數</code>（例：3/10 = 0.3）；平均異型合子度（Average heterozygosity）<code>H = 各基因座異型合子頻率總和 / 總基因座數</code>；等位基因多樣性（Allelic diversity, A）<code>= 各基因座等位基因形式數總和 / 總基因座數</code>（注意分母是總基因座數）。
+                <br>• 單倍型歧異度 <code>H = [N / (N - 1)] · (1 - Σ Pᵢ²)</code>：樣本分佈越均勻，H 越高（N=50 時，46/1/1/1/1 得 H≈0.1551；10/10/10/10/10 得 H≈0.816）。</li>
+            </ul>
+          `
+        }
+      ],
+      ch28: [
+        {
+          sec: `28.1`,
+          title: `複雜與數量性狀總覽（Overview of Complex & Quantitative Traits）`,
+          level: `選擇填空常客`,
+          body: `
+            <div class="analogy-callout"><strong>核心概念：</strong>單基因性狀像「電燈開關」（不連續），而<strong>數量性狀（Quantitative traits）</strong>受多個基因與環境共同影響，可用數字衡量。</div>
+            <ul>
+              <li><strong>三大分類（Table 28.1）</strong>：解剖學性狀（身高、體重、果蠅剛毛數、玉米穗長、花與皮膚色素）、生理學性狀（代謝率、奔跑飛行速度、耐溫、產乳量）、行為學性狀（求偶鳴叫、學習走迷宮時間）。</li>
+              <li><strong>三種表現形式</strong>：連續性狀（Continuous，如小麥殼色從深紅到白、82 名學生身高）、可數性狀（Meristic，整數計數如剛毛數、胎仔數）、<strong>閾值性狀（Threshold traits）</strong>（累積多基因與環境風險跨越門檻才發病，如心臟病、癌症、糖尿病）。</li>
+              <li><strong>次數分布與常態分布</strong>：將連續測量值切成等寬區間繪製次數分布（如 82 名學生以 1 英吋切分），大樣本下因許多獨立微效因子累加，呈現左右對稱的鐘形<strong>常態分布（Normal distribution）</strong>。</li>
+            </ul>
+          `
+        },
+        {
+          sec: `28.2`,
+          title: `評估數量性狀的統計方法（Statistical Methods）`,
+          level: `核心考點`,
+          body: `
+            <ul>
+              <li><strong>集中與離散趨勢</strong>：平均數 <code>X̄</code>、樣本變異數 <code>V_X = Σ(Xᵢ - X̄)² / (N - 1)</code>（具可累加性）、標準差 <code>SD = √V_X</code>。常態分布黃金比例：±1 SD 佔 <strong>68.3%</strong>、±2 SD 佔 <strong>95.4%</strong>、±3 SD 佔 <strong>99.7%</strong>。</li>
+              <li><strong>兩變數關係</strong>：共變異數 <code>CoV(X,Y) = Σ(Xᵢ - X̄)(Yᵢ - Ȳ) / (N - 1)</code> 與相關係數 <code>r = CoV(X,Y) / (SD_X · SD_Y)</code>（介於 -1 到 +1），顯著性檢定自由度為 <code>df = N - 2</code>。</li>
+              <li><strong>必考陷阱</strong>：相關係數顯著（例如母牛與小母牛體重正相關）<strong>不等於因果關係</strong>，因為親子往往共享相同的環境（Shared environment）。</li>
+            </ul>
+            <div class="formula-box">V_X = Σ(Xᵢ - X̄)² / (N - 1)  |  r = CoV(X,Y) / (SD_X · SD_Y)  |  df = N - 2</div>
+          `
+        },
+        {
+          sec: `28.3`,
+          title: `多基因遺傳（Polygenic Inheritance）`,
+          level: `核心考點`,
+          body: `
+            <ul>
+              <li><strong>定義</strong>：由<strong>兩個或以上基因（Two or more genes）</strong>共同控制單一性狀的遺傳方式（如 Nilsson-Ehle 的小麥穀殼顏色實驗）。</li>
+              <li><strong>累加效應（Additive effect）</strong>：全異型合子雜交控制 n 對基因時，子代共有 <code>2n + 1</code> 種表型類別（1 對基因 3 類 1:2:1；2 對基因 5 類 1:4:6:4:1；3 對基因 7 類 1:6:15:20:15:6:1），極端同型合子比例為 <code>(1/4)ⁿ</code>（或 <code>(1/2)²ⁿ</code>）。</li>
+              <li><strong>為何無法用棋盤方格分析？</strong>基因數增加與環境變異使不同基因型的表現型產生重疊（Overlap），形成連續分布，必須改用統計方法分析。</li>
+            </ul>
+          `
+        },
+        {
+          sec: `28.4`,
+          title: `尋找控制數量性狀的基因（QTL Mapping）`,
+          level: `選擇填空常客`,
+          body: `
+            <ul>
+              <li><strong>數量性狀基因座（QTL）</strong>：染色體上含有一或多個影響數量性狀基因的特定區間。</li>
+              <li><strong>QTL 定位流程（Figure 28.5）</strong>：挑選兩個高度近交純品系（必須在<strong>數量性狀表型</strong>與<strong>分子標記多態性</strong>兩方面皆具顯著差異；常用標記為 RFLPs、微衛星、SNPs）→ 雜交產生 F₁ → 與雙親品系回交（Backcross）洗牌 → 統計標記與表型關聯。</li>
+              <li><strong>關鍵判讀</strong>：緊密連鎖的標記（如 2A, 5A, 11A, 19A）與表型高度相關；位於不同染色體（9A）或同染色體但距離太遠因互換（Crossing over）分離者（14A）則無顯著關聯。</li>
+              <li><strong>實證</strong>：Paterson 等人（1988）用 237 株番茄與 70 個 RFLP 標記找出果實質量（6 個）、可溶性固形物（4 個）與 pH（5 個）QTL；Sutter 等人（2007）發現小型與大型犬體型差異與 <em>Igf1</em> 基因相關。</li>
+            </ul>
+          `
+        },
+        {
+          sec: `28.5`,
+          title: `遺傳率（Heritability）`,
+          level: `核心考點`,
+          body: `
+            <div class="analogy-callout"><strong>核心陷阱：</strong>遺傳率<strong>不是</strong>指「個人身高有多少百分比來自遺傳」，而是衡量「<strong>特定環境下的特定族群中</strong>，表型變異數有多少比例源自遺傳變異數」。</div>
+            <ul>
+              <li><strong>變異數拆解</strong>：<code>V_P = V_G + V_E</code>，其中遺傳變異數可細分為累加效應 <code>V_A</code>、顯隱性效應 <code>V_D</code>、上位效應 <code>V_I</code>（<code>V_G = V_A + V_D + V_I</code>）。</li>
+              <li><strong>廣義遺傳率（Broad-sense, h²_B）</strong>：<code>h²_B = V_G / V_P</code>。常用同環境下的近親純品系（<code>V_G = 0</code>，故其 <code>V_P = V_E</code>）對照野生異質族群求出 <code>V_G</code> 與 <code>h²_B</code>。</li>
+              <li><strong>狹義遺傳率（Narrow-sense, h²_N）</strong>：<code>h²_N = V_A / V_P</code>，只計入可穩定遺傳給子代的累加效應。可由親屬相關係數計算：<code>h²_N = r_obs / r_exp</code>（同卵雙胞胎 r_exp=1.0；親子/手足/異卵=0.5；祖孫=0.25）。</li>
+            </ul>
+            <div class="formula-box">h²_B = V_G / V_P  |  h²_N = V_A / V_P = r_obs / r_exp</div>
+          `
+        },
+        {
+          sec: `28.6`,
+          title: `選種育種與雜種優勢（Selective Breeding & Heterosis）`,
+          level: `核心考點`,
+          body: `
+            <ul>
+              <li><strong>實際遺傳率方程式</strong>：<code>R = h²_N · S</code>，其中選擇差 <code>S = X̄ₚ - X̄</code>、選擇反應 <code>R = X̄₀ - X̄</code>。課本例：馬鈴薯原平均 1.4 磅、選親代平均 2.0 磅、<code>h²_N = 0.42</code> ⇒ 預測子代 <code>X̄₀ = 1.4 + 0.42(2.0 - 1.4) = 1.65 磅</code>。</li>
+              <li><strong>雜種優勢（Heterosis / Hybrid vigor）</strong>：將兩個不同近親純品系雜交，子代常比雙親更強健高產（如雜交水稻增產 15–20%）。兩大解釋假說：
+                <br>(1) <strong>顯性假說（Dominance hypothesis, Davenport 1908）</strong>：兩純品系各自在不同基因座固定有害隱性（<code>AAbb × aaBB</code>），雜交後代 <code>AaBb</code> 由顯性基因遮蔽所有有害隱性。
+                <br>(2) <strong>超顯性假說（Overdominance hypothesis）</strong>：在單一基因座上，異型合子（<code>A₁A₂</code>）本身表現就優於任一種同型合子（<code>A₁A₁</code> 或 <code>A₂A₂</code>）。
+              </li>
+            </ul>
+          `
+        }
+      ],
+      ch29: [
+        {
+          sec: `29.1`,
+          title: `物種起源、物種概念與種化模式（Origin of Species）`,
+          level: `核心考點`,
+          body: `
+            <ul>
+              <li><strong>適應性演化兩大基石</strong>：遺傳變異（Genetic variation）與天擇（Natural selection）。界定物種五大指標：形態特徵、生殖隔離、分子特徵、生態因子、演化關係。</li>
+              <li><strong>物種概念（Species concepts）</strong>：生物物種概念（生殖隔離）、演化物種概念（獨立演化歷史）、生態物種概念（生態棲位）、<strong>一般譜系概念（General lineage concept，目前最廣受支持）</strong>。</li>
+              <li><strong>生殖隔離（Reproductive isolation）</strong>：
+                <br>• <strong>合子前隔離（Prezygotic，5 種）</strong>：棲地隔離、繁殖季節不同、求偶行為差異、生殖構造不合、配子不相容。
+                <br>• <strong>合子後隔離（Postzygotic，3 種）</strong>：雜交合子無法發育存活（Hybrid inviability）、雜交後代不孕（Hybrid sterility，如馬與驢生騾）、雜交第二代衰弱（Hybrid breakdown）。
+              </li>
+              <li><strong>演化路徑</strong>：前進演化（Anagenesis，單一譜系原址轉變，物種數不增）vs. <strong>分支演化（Cladogenesis，物種分裂為二以上，自然界最普遍機制）</strong>。</li>
+              <li><strong>三種分支種化模式</strong>：<strong>異域種化（Allopatric）</strong>（物理地理屏障，常伴隨拓荒者效應 founder effect 與天擇）；<strong>鄰域種化（Parapatric）</strong>（相鄰環境梯度差異，交界形成雜交帶 hybrid zones）；<strong>同域種化（Sympatric）</strong>（無地理阻隔，如生態棲位分化或植物<strong>多倍體化 polyploidy</strong>）。</li>
+            </ul>
+          `
+        },
+        {
+          sec: `29.2`,
+          title: `親緣關係樹的建構與評估（Phylogenetic Trees）`,
+          level: `核心考點`,
+          body: `
+            <ul>
+              <li><strong>基本結構</strong>：節點代表共同祖先；由一共同祖先及其所有後代組成的群體稱為<strong>單系群（Monophyletic group / Clade 進化枝）</strong>。</li>
+              <li><strong>建樹兩大策略</strong>：
+                <br>(1) <strong>支序分類法（Cladistic approach → Cladogram 支序圖）</strong>：區分遙遠祖先即有的<strong>祖徵（Ancestral character）</strong>與群體共同新演化出的<strong>共有衍生特徵（Synapomorphy）</strong>（課本例：哺乳類前肢是祖徵，鯨豚改良演化出的鰭狀肢 flippers 是共有衍生特徵）；需設定內群（Ingroup）與外群（Outgroup）。
+                <br>(2) <strong>表型分類法（Phenetic approach → Phenogram，如 UPGMA）</strong>：依總體距離矩陣分群合併。
+              </li>
+              <li><strong>最佳演化樹評估</strong>：<strong>簡約原則（Principle of parsimony）</strong>選擇所需演化突變次數最少的樹（課本 Figure 29.7：Tree 3 僅需 5 次突變勝過 Tree 1 的 7 次與 Tree 2 的 6 次）；亦可採最大似然法（Maximum likelihood）與貝氏推論（Bayesian methods）。</li>
+              <li><strong>生命之網陷阱</strong>：原核生物與早期演化普遍存在<strong>水平基因轉移（HGT）</strong>，若誤用發生過 HGT 的基因建樹會導致親緣關係失真。</li>
+            </ul>
+          `
+        },
+        {
+          sec: `29.3`,
+          title: `分子演化、中性理論、分子鐘與染色體演化（Molecular Evolution）`,
+          level: `核心考點`,
+          body: `
+            <ul>
+              <li><strong>同源基因分類（Homologous genes）</strong>：
+                <br>• <strong>直系同源基因（Orthologs）</strong>：因<strong>物種分化（Speciation）</strong>分開（例：人類 α-血紅蛋白基因 vs. 馬 α-血紅蛋白基因，差異僅 25 個胺基酸），是建構物種演化樹及古 DNA 分析（如滅絕恐鳥與現生無翼鳥）的<strong>唯一正確基準</strong>。
+                <br>• <strong>旁系同源基因（Paralogs）</strong>：因<strong>基因重複（Gene duplication）</strong>產生基因家族（例：人類 α-鏈 vs. 人類 β-鏈，差異高達 84 個胺基酸），反映基因複製時間而非物種分化時間。
+              </li>
+              <li><strong>中性演化理論（Neutral theory, Kimura &amp; Ohta）</strong>：多數分子序列變異為對表型無影響（如靜默突變或保守替換）的中性或近中性突變，主要靠<strong>遺傳漂變</strong>在族群累積；因累積速率大致恆定，可作為估算分化時間的<strong>分子鐘（Molecular clock）</strong>。</li>
+              <li><strong>染色體演化與同線性（Synteny groups）</strong>：人類有 23 對染色體、黑猩猩／大猩猩／紅毛猩猩有 24 對，因人類第 2 號染色體由祖先兩條染色體融合（羅伯遜易位）形成；紅毛猩猩第 3 號染色體具大型倒位。穀類（水稻、小麥等）保留共同的連鎖基因群稱為<strong>同線性基因群（Synteny groups）</strong>（例：水稻 R6a、R6b 與 R8 在小麥第 7 號染色體重組）。</li>
+            </ul>
+          `
+        }
+      ]
+    };
+
+    /* ==================== DATA: QUIZZES (5 PER CHAPTER = 15) ==================== */
+    const QUIZ_DATA = {
+      ch27: [
+        {
+          q: `1. 下列哪一個微演化機制「無法單獨（by itself）」在短時間內推動族群等位基因頻率的大幅改變？`,
+          opts: [`天擇（Natural selection）`, `遺傳漂變（Genetic drift）`, `新突變（New mutation）`, `遷徙（Migration / Gene flow）`],
+          ans: 2,
+          exp: `新突變是新等位基因的終極來源，但單一基因的突變率極低（約 10⁻⁶，每百萬個基因拷貝僅約 1 次），無法單獨大幅改變基因頻率，必須靠天擇、漂變或遷徙放大。`
+        },
+        {
+          q: `2. 在哈溫平衡（Hardy-Weinberg equilibrium）的假設中，哪一種機制「只會改變基因型頻率，而不會改變等位基因頻率」？`,
+          opts: [`方向性天擇`, `小族群遺傳漂變`, `單向遷徙`, `非隨機交配（如近親繁殖）`],
+          ans: 3,
+          exp: `依課本 Table 27.1，非隨機交配（含近親交配與選型交配）會提高同型合子比例、降低異型合子比例（改變基因型頻率），但基因庫中各等位基因的總比例（等位基因頻率）保持不變。`
+        },
+        {
+          q: `3. 某處於哈溫平衡的族群中，一種體染色體隱性遺傳病（如囊腫性纖維化）的發病率為 1/2500。請問該族群中「健康帶原者（異型合子）」的比例約為多少？`,
+          opts: [`0.04%`, `2.00%`, `3.92%`, `4.00%`],
+          ans: 2,
+          exp: `發病者為隱性同型合子 q² = 1/2500 = 0.0004 ⇒ q = √0.0004 = 0.02 ⇒ p = 1 - 0.02 = 0.98。健康帶原者頻率 2pq = 2 × 0.98 × 0.02 = 0.0392，即 3.92%。`
+        },
+        {
+          q: `4. 一個二倍體族群共有 2,000,000（2×10⁶）隻灰色蚊子，其中有 1 隻個體攜帶 1 個剛出現的「藍色中性等位基因」（異型合子）。根據遺傳漂變理論，此藍色基因最終被固定的機率與成功固定平均所需世代數為何？`,
+          opts: [`固定機率 2.5 × 10⁻⁷；平均需 8 × 10⁶ 代`, `固定機率 5.0 × 10⁻⁷；平均需 4 × 10⁶ 代`, `固定機率 2.5 × 10⁻⁷；平均需 2 × 10⁶ 代`, `固定機率 1.0 × 10⁻⁶；平均需 8 × 10⁶ 代`],
+          ans: 0,
+          exp: `依課本習題 E10：N = 2×10⁶，總基因拷貝數 2N = 4×10⁶。中性等位基因固定機率 = 1/(2N) = 1/(4×10⁶) = 2.5×10⁻⁷；平均固定所需世代數 t = 4N = 4 × (2×10⁶) = 8×10⁶ 代。`
+        },
+        {
+          q: `5. 非洲獵豹（African cheetah）遺傳多樣性極低，與賓州舊秩序阿米什人（Old Order Amish）高發隱性侏儒症（7%），這兩個案例分別最能代表哪一種遺傳漂變特殊事件？`,
+          opts: [`皆為創始者效應`, `獵豹為瓶頸效應；阿米什人為創始者效應`, `獵豹為創始者效應；阿米什人為瓶頸效應`, `皆為負頻率依賴選擇`],
+          ans: 1,
+          exp: `兩者的關鍵區別在於有無「地理遷徙」：非洲獵豹在原地經歷數量驟減，屬瓶頸效應（Bottleneck effect）；舊秩序阿米什人由 3 對夫妻遷移至賓州建立孤立族群，屬創始者效應（Founder effect）。`
+        }
+      ],
+      ch28: [
+        {
+          q: `1. 人類的心臟病、癌症與糖尿病在診斷上看似只有「發病」或「未發病」，但仍被歸類為複雜／數量性狀，其最適當的遺傳學分類為何？`,
+          opts: [`不連續性狀（Discontinuous trait）`, `可數性狀（Meristic trait）`, `閾值性狀（Threshold trait）`, `單態性性狀（Monomorphic trait）`],
+          ans: 2,
+          exp: `這類疾病屬於閾值性狀（Threshold traits）：多個基因與環境風險因子不斷累加，跨越特定閾值後才會表現出疾病表型，且發病後的臨床嚴重度（如所需胰島素劑量）仍呈數量變化。`
+        },
+        {
+          q: `2. 研究者發現母牛與其所生小母牛的體重具有顯著正相關（r 顯著大於 0），但為何這「無法單獨證明」體重差異完全是由基因決定的？`,
+          opts: [`因為自由度應為 N - 1 而非 N - 2`, `因為相關係數超過 +1 代表計算錯誤`, `因為母牛與小母牛可能共享相同環境（如同一片牧場與營養）`, `因為體重屬於可數性狀而非連續性狀`],
+          ans: 2,
+          exp: `依 28.2 統計原則，顯著相關不等於因果關係（Correlation ≠ Causation）。親代與子代通常生活在相同環境（Shared environment）並共享飲食條件，環境因子同樣會使兩者體重一起同向變化。`
+        },
+        {
+          q: `3. 假設某農作物的果實重量受 3 對獨立遺傳且具累加效應的基因（AaBbCc）控制。若兩個全異型合子（AaBbCc × AaBbCc）雜交，子代會出現幾種表型類別？其中呈現「最極端重（AABBCC）」的比例為何？`,
+          opts: [`6 種表型；極端比例 1/16`, `7 種表型；極端比例 1/64`, `8 種表型；極端比例 1/64`, `7 種表型；極端比例 1/16`],
+          ans: 1,
+          exp: `控制性狀基因對數 n = 3 時，子代表型類別數 = 2n + 1 = 2(3) + 1 = 7 種（含有 0 到 6 個加分等位基因）；最極端同型合子（AABBCC）出現機率 = (1/4)ⁿ = (1/4)³ = 1/64。`
+        },
+        {
+          q: `4. 進行 QTL 定位時，標記 14A 與某個控制果實大小的 QTL 位於同一條染色體上，但統計結果卻顯示 14A 與果實大小沒有顯著關聯。最合理的解釋為何？`,
+          opts: [`該 QTL 區域內沒有包含任何基因`, `14A 與該 QTL 距離太遠，減數分裂時頻繁發生互換（Crossing over）將兩者拆散`, `14A 本身決定果實大小，因此無法當作分子標記`, `兩個親代純品系在果實大小上沒有差異`],
+          ans: 1,
+          exp: `在 F₁ 減數分裂期間，若分子標記與 QTL 雖在同一條染色體但相距太遠，頻繁的互換（Crossing over）會打斷兩者的連鎖，因此只有緊密連鎖（Closely linked）的標記（如 2A, 5A, 11A, 19A）才呈顯著關聯。`
+        },
+        {
+          q: `5. 某馬鈴薯族群平均重量為 1.4 磅，育種學家挑選平均 2.0 磅的親代進行繁殖。已知該性狀的狹義遺傳率 h²_N = 0.42，預測子代馬鈴薯的平均重量為何？`,
+          opts: [`1.52 磅`, `1.65 磅`, `1.70 磅`, `1.82 磅`],
+          ans: 1,
+          exp: `依實際遺傳率公式 R = h²_N · S：選擇差 S = 2.0 - 1.4 = 0.6 磅；選擇反應 R = 0.42 × 0.6 = 0.252 磅；預測子代平均 X̄₀ = 1.4 + 0.252 ≈ 1.65 磅（課本 28.6 例題）。`
+        }
+      ],
+      ch29: [
+        {
+          q: `1. 下列哪一種種化模式「沒有物理地理屏障的完全隔絕」，常見於植物因染色體倍增（多倍體化）或同一湖泊魚類因食性分化而形成新物種？`,
+          opts: [`異域種化（Allopatric speciation）`, `鄰域種化（Parapatric speciation）`, `同域種化（Sympatric speciation）`, `前進演化（Anagenesis）`],
+          ans: 2,
+          exp: `同域種化（Sympatric speciation）發生在同一地理區域內、無物理隔離的情況下，常見於生態棲位分化（強烈分歧性選擇）或植物多倍體化（Polyploidy）。`
+        },
+        {
+          q: `2. 在建構親緣關係樹的「支序分類法（Cladistics）」中，鯨魚與海豚由哺乳類祖先的前肢演化出「鰭狀肢（Flippers）」，用來將鯨豚類綁在同一個分支上。此「鰭狀肢」屬於什麼特徵？`,
+          opts: [`祖徵（Ancestral character）`, `共有衍生特徵（Synapomorphy）`, `水平轉移特徵（HGT）`, `外群特徵（Outgroup trait）`],
+          ans: 1,
+          exp: `共有衍生特徵（Shared derived character / Synapomorphy）是指一群生物共同擁有、但遙遠共同祖先沒有的新演化特徵（前肢是祖徵，改良後的鰭狀肢則是鯨豚類的共有衍生特徵）。`
+        },
+        {
+          q: `3. 使用「簡約原則（Principle of parsimony）」比較三棵候選 DNA 演化樹時，Tree 1 需 7 次突變、Tree 2 需 6 次突變、Tree 3 需 5 次突變。應採信哪一棵樹？`,
+          opts: [`Tree 1（突變最多代表資訊量最豐富）`, `Tree 2（取中間值最穩健）`, `Tree 3（需要最少演化改變次數）`, `三棵樹可信度完全相同`],
+          ans: 2,
+          exp: `簡約原則（Principle of parsimony，對應課本 Figure 29.7）主張在所有可能假說中，需要最少演化改變次數（最簡單）的那棵樹最為可信，因此選擇僅需 5 次突變的 Tree 3。`
+        },
+        {
+          q: `4. 若研究人員想比較 DNA 序列來重建「不同物種間的分化時間與物種演化樹」，必須選用哪一類同源基因？其經典範例為何？`,
+          opts: [`旁系同源基因（Paralogs），例如人類 α-血紅蛋白與人類 β-血紅蛋白`, `直系同源基因（Orthologs），例如人類 α-血紅蛋白與馬 α-血紅蛋白`, `旁系同源基因（Paralogs），例如人類 α-血紅蛋白與馬 β-血紅蛋白`, `經由水平基因轉移（HGT）獲得的細菌抗藥性基因`],
+          ans: 1,
+          exp: `直系同源基因（Orthologs）因物種分化（Speciation）而分開，能正確反映物種分家時間（如人類 α 與馬 α 僅差 25 個胺基酸）；旁系同源基因反映的是基因重複時間，HGT 則會干擾樹狀親緣判讀。`
+        },
+        {
+          q: `5. 關於人類與近親靈長類的染色體演化，為何人類只有 23 對染色體，而黑猩猩、大猩猩與紅毛猩猩卻有 24 對？`,
+          opts: [`人類在演化過程中發生染色體缺失，遺失了一對基因`, `人類的第 2 號染色體是由祖先的兩條較小染色體融合而成`, `紅毛猩猩第 3 號染色體發生重複，多出一對`, `黑猩猩發生異源多倍體化`],
+          ans: 1,
+          exp: `依課本 Figure 29.16，人類第 2 號大染色體對應到黑猩猩、大猩猩與紅毛猩猩的兩條獨立染色體，這是人類演化譜系中發生染色體融合（羅伯遜易位）所致，使人類成為 23 對而非 24 對。`
+        }
+      ]
+    };
+
+    /* ==================== PERSISTENT STATE ==================== */
+    let appState = {
+      activeChapter: 'ch27',
+      quizAnswers: { ch27: {}, ch28: {}, ch29: {} },
+      hw: { mode: 'p', p: 0.8, q: 0.2, q2: 0.0004 },
+      drift: { n: 20, p0: 0.5, gens: 80, pops: 5, mu: 0.000001 },
+      migration: { mode: 'direct', m: 0.2, nd: 25, nr: 100, pd: 0.8, pr: 0.3 },
+      distRows: [
+        { x: 61, f: 1 }, { x: 62, f: 2 }, { x: 63, f: 3 }, { x: 64, f: 5 },
+        { x: 65, f: 7 }, { x: 66, f: 9 }, { x: 67, f: 13 }, { x: 68, f: 14 },
+        { x: 69, f: 11 }, { x: 70, f: 8 }, { x: 71, f: 5 }, { x: 72, f: 3 }, { x: 73, f: 1 }
+      ],
+      corrRows: [
+        { x: 160, y: 163 }, { x: 164, y: 166 }, { x: 168, y: 167 }, { x: 170, y: 172 },
+        { x: 172, y: 171 }, { x: 175, y: 177 }, { x: 178, y: 179 }, { x: 182, y: 181 }
+      ],
+      poly: { n: 2, env: 25 },
+      herit: { mode: 'calcH', x: 1.4, xp: 2.0, xo: 1.65, h: 0.42 },
+      isoScoreMap: {},
+      specScoreMap: {},
+      orthoScoreMap: {}
+    };
+
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {}
+      }
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /* ==================== NAVIGATION ==================== */
+    function switchChapter(ch) {
+      appState.activeChapter = ch;
+      ['ch27', 'ch28', 'ch29'].forEach(id => {
+        const tab = document.getElementById('tab-' + id);
+        const panel = document.getElementById('panel-' + id);
+        if (tab) tab.setAttribute('aria-selected', id === ch ? 'true' : 'false');
+        if (panel) panel.classList.toggle('active', id === ch);
+      });
+      saveState();
+    }
+
+    function scrollToEl(elId, btn) {
+      const target = document.getElementById(elId);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll('.sub-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+
+    /* ==================== NOTES RENDER ==================== */
+    function renderNotes(ch) {
+      const container = document.getElementById('notes-list-' + ch);
+      if (!container) return;
+      const items = NOTES_DATA[ch] || [];
+      container.innerHTML = items.map((item, idx) => {
+        const lvlClass = item.level.includes('核心') ? 'importance-core' : 'importance-sec';
+        const openClass = idx === 0 ? 'open' : '';
+        return `
+          <article class="note-card ${openClass}" id="note-${ch}-${idx}">
+            <button class="note-trigger" onclick="toggleNote('${ch}', ${idx})" aria-expanded="${idx === 0 ? 'true' : 'false'}">
+              <div class="note-heading-wrap">
+                <span class="note-sec-tag">${item.sec}</span>
+                <h3 class="note-title">${item.title}</h3>
+                <span class="importance-tag ${lvlClass}">${item.level}</span>
+              </div>
+              <span class="note-chevron" aria-hidden="true">▼</span>
+            </button>
+            <div class="note-body">${item.body}</div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleNote(ch, idx) {
+      const card = document.getElementById(`note-${ch}-${idx}`);
+      if (!card) return;
+      const isOpen = card.classList.toggle('open');
+      const btn = card.querySelector('.note-trigger');
+      if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    /* ==================== QUIZ ENGINE ==================== */
+    function renderQuiz(ch) {
+      const container = document.getElementById('quiz-list-' + ch);
+      if (!container) return;
+      const qs = QUIZ_DATA[ch] || [];
+      const saved = appState.quizAnswers[ch] || {};
+      container.innerHTML = qs.map((qObj, qIdx) => {
+        const picked = saved[qIdx];
+        const answered = picked !== undefined;
+        const isCorrect = answered && picked === qObj.ans;
+        const optsHtml = qObj.opts.map((opt, oIdx) => {
+          let cls = 'quiz-opt-btn';
+          if (answered) {
+            if (oIdx === qObj.ans) cls += ' opt-correct';
+            else if (oIdx === picked) cls += ' opt-wrong';
+          }
+          const letter = ['A', 'B', 'C', 'D'][oIdx];
+          return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="answerQuiz('${ch}', ${qIdx}, ${oIdx})"><span class="mono-num">${letter}.</span> <span>${opt}</span></button>`;
+        }).join('');
+        const expCls = answered ? `quiz-explain visible ${isCorrect ? 'ok' : 'err'}` : 'quiz-explain';
+        const expTitle = answered ? (isCorrect ? '回答正確！' : `回答有誤（正確答案：${['A','B','C','D'][qObj.ans]}）。`) : '';
+        return `
+          <article class="quiz-item">
+            <p class="quiz-q">${qObj.q}</p>
+            <div class="quiz-options">${optsHtml}</div>
+            <div class="${expCls}"><strong>${expTitle}</strong>${qObj.exp}</div>
+          </article>
+        `;
+      }).join('');
+      updateQuizScores();
+    }
+
+    function answerQuiz(ch, qIdx, oIdx) {
+      if (!appState.quizAnswers[ch]) appState.quizAnswers[ch] = {};
+      appState.quizAnswers[ch][qIdx] = oIdx;
+      renderQuiz(ch);
+      saveState();
+    }
+
+    function resetChapterQuiz(ch, btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = '再次點擊確認重置';
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = '重置本章測驗';
+      }
+      appState.quizAnswers[ch] = {};
+      renderQuiz(ch);
+      saveState();
+    }
+
+    function updateQuizScores() {
+      let totalDone = 0;
+      let totalCorrect = 0;
+      ['ch27', 'ch28', 'ch29'].forEach(ch => {
+        const qs = QUIZ_DATA[ch];
+        const ans = appState.quizAnswers[ch] || {};
+        let c = 0;
+        let d = 0;
+        qs.forEach((q, idx) => {
+          if (ans[idx] !== undefined) {
+            d++;
+            if (ans[idx] === q.ans) c++;
+          }
+        });
+        totalDone += d;
+        totalCorrect += c;
+        const badge = document.getElementById('badge-' + ch);
+        const sc = document.getElementById('quiz-score-' + ch);
+        if (badge) badge.textContent = `${c}/${qs.length}`;
+        if (sc) sc.textContent = `${c} / ${qs.length}（已作答 ${d} 題）`;
+      });
+      const globalText = document.getElementById('global-score-text');
+      if (globalText) globalText.textContent = `${totalDone} / 15 題完成（${totalCorrect} 分）`;
+    }
+
+    /* ==================== CH 27 TOOLS ==================== */
+    // 27-1 Hardy-Weinberg
+    function hwModeChange() {
+      const modeEl = document.getElementById('hw-mode');
+      if (!modeEl) return;
+      const m = modeEl.value;
+      appState.hw.mode = m;
+      document.getElementById('hw-wrap-p').style.display = m === 'p' ? 'grid' : 'none';
+      document.getElementById('hw-wrap-q').style.display = m === 'q' ? 'grid' : 'none';
+      document.getElementById('hw-wrap-q2').style.display = m === 'q2' ? 'grid' : 'none';
+      document.getElementById('hw-p-range').value = appState.hw.p.toFixed(4);
+      document.getElementById('hw-p-num').value = appState.hw.p.toFixed(4);
+      document.getElementById('hw-q-range').value = appState.hw.q.toFixed(4);
+      document.getElementById('hw-q-num').value = appState.hw.q.toFixed(4);
+      document.getElementById('hw-q2-num').value = appState.hw.q2.toFixed(6);
+      renderHW();
+      saveState();
+    }
+
+    function hwFromPSlider(val) {
+      const p = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      document.getElementById('hw-p-num').value = p;
+      appState.hw.p = p;
+      appState.hw.q = +(1 - p).toFixed(6);
+      appState.hw.q2 = +(appState.hw.q * appState.hw.q).toFixed(6);
+      renderHW();
+      saveState();
+    }
+    function hwFromPNum(val) {
+      const p = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      document.getElementById('hw-p-range').value = p;
+      appState.hw.p = p;
+      appState.hw.q = +(1 - p).toFixed(6);
+      appState.hw.q2 = +(appState.hw.q * appState.hw.q).toFixed(6);
+      renderHW();
+      saveState();
+    }
+    function hwFromQSlider(val) {
+      const q = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      document.getElementById('hw-q-num').value = q;
+      appState.hw.q = q;
+      appState.hw.p = +(1 - q).toFixed(6);
+      appState.hw.q2 = +(q * q).toFixed(6);
+      renderHW();
+      saveState();
+    }
+    function hwFromQNum(val) {
+      const q = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      document.getElementById('hw-q-range').value = q;
+      appState.hw.q = q;
+      appState.hw.p = +(1 - q).toFixed(6);
+      appState.hw.q2 = +(q * q).toFixed(6);
+      renderHW();
+      saveState();
+    }
+    function hwFromQ2(val) {
+      const q2 = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      const q = Math.sqrt(q2);
+      appState.hw.q2 = q2;
+      appState.hw.q = q;
+      appState.hw.p = 1 - q;
+      renderHW();
+      saveState();
+    }
+    function hwPreset(type) {
+      const sel = document.getElementById('hw-mode');
+      if (type === 'frog') {
+        sel.value = 'p';
+        appState.hw = { mode: 'p', p: 0.8, q: 0.2, q2: 0.04 };
+        document.getElementById('hw-p-range').value = 0.8;
+        document.getElementById('hw-p-num').value = 0.8;
+      } else if (type === 'cf') {
+        sel.value = 'q2';
+        appState.hw = { mode: 'q2', p: 0.98, q: 0.02, q2: 0.0004 };
+        document.getElementById('hw-q2-num').value = 0.0004;
+      } else if (type === 'inuit') {
+        sel.value = 'p';
+        appState.hw = { mode: 'p', p: 0.915, q: 0.085, q2: 0.007225 };
+        document.getElementById('hw-p-range').value = 0.915;
+        document.getElementById('hw-p-num').value = 0.915;
+      }
+      hwModeChange();
+    }
+    function renderHW() {
+      const p = appState.hw.p;
+      const q = appState.hw.q;
+      const p2 = p * p;
+      const het = 2 * p * q;
+      const q2 = q * q;
+      document.getElementById('hw-out-p').textContent = p.toFixed(4);
+      document.getElementById('hw-out-q').textContent = `q = ${q.toFixed(4)}`;
+      document.getElementById('hw-out-p2').textContent = (p2 * 100).toFixed(2) + '%';
+      document.getElementById('hw-out-2pq').textContent = (het * 100).toFixed(2) + '%';
+      document.getElementById('hw-out-q2').textContent = (q2 * 100).toFixed(2) + '%';
+      document.getElementById('hw-formula-steps').innerHTML =
+        `p = ${p.toFixed(4)}，q = ${q.toFixed(4)}<br>p² + 2pq + q² = ${p2.toFixed(4)} + ${het.toFixed(4)} + ${q2.toFixed(4)} = ${(p2+het+q2).toFixed(4)}`;
+
+      const svg = document.getElementById('hw-svg');
+      if (!svg) return;
+      const bars = [
+        { label: `顯性同型合子 p²`, val: p2, color: getCssVar('--data-1') },
+        { label: `異型合子（帶原者）2pq`, val: het, color: getCssVar('--data-2') },
+        { label: `隱性同型合子 q²`, val: q2, color: getCssVar('--data-3') }
+      ];
+      let html = `<line x1="160" y1="15" x2="160" y2="165" class="svg-axis"/>`;
+      bars.forEach((b, i) => {
+        const y = 30 + i * 48;
+        const w = Math.max(2, b.val * 260);
+        html += `
+          <text x="150" y="${y + 18}" text-anchor="end" class="svg-label">${b.label}</text>
+          <rect x="160" y="${y}" width="260" height="26" rx="2" fill="${getCssVar('--surface-container-high')}"/>
+          <rect x="160" y="${y}" width="${w.toFixed(1)}" height="26" rx="2" fill="${b.color}"/>
+          <text x="${(166 + w).toFixed(1)}" y="${y + 18}" class="svg-text">${(b.val * 100).toFixed(2)}%</text>
+        `;
+      });
+      svg.innerHTML = html;
+    }
+
+    // 27-2 Genetic Drift
+    function updateDriftTheory() {
+      const N = Math.max(2, parseFloat(document.getElementById('drift-n').value) || 20);
+      const mu = Math.max(0, parseFloat(document.getElementById('drift-mu').value) || 0);
+      appState.drift.n = N;
+      appState.drift.mu = mu;
+      const newMut = 2 * N * mu;
+      const pFix = 1 / (2 * N);
+      const pLoss = 1 - pFix;
+      const tFix = 4 * N;
+      document.getElementById('drift-out-2nmu').textContent = newMut < 0.001 ? newMut.toExponential(2) : newMut.toFixed(4);
+      document.getElementById('drift-out-pfix').textContent = pFix < 0.0001 ? pFix.toExponential(2) : (pFix * 100).toFixed(2) + '%';
+      document.getElementById('drift-out-ploss').textContent = `淘汰機率 ${(pLoss * 100).toFixed(2)}%`;
+      document.getElementById('drift-out-t').textContent = tFix >= 10000 ? tFix.toLocaleString() + ' 代' : Math.round(tFix) + ' 代';
+    }
+    function driftPreset(n, p0, gens) {
+      document.getElementById('drift-n').value = n;
+      document.getElementById('drift-p0').value = p0;
+      document.getElementById('drift-gens').value = gens;
+      updateDriftTheory();
+      runDriftSim();
+    }
+    function runDriftSim() {
+      updateDriftTheory();
+      const N_raw = Math.max(2, parseInt(document.getElementById('drift-n').value, 10) || 20);
+      const p0 = Math.max(0.0000001, Math.min(0.9999999, parseFloat(document.getElementById('drift-p0').value) || 0.5));
+      const gens = Math.max(10, Math.min(300, parseInt(document.getElementById('drift-gens').value, 10) || 80));
+      const pops = Math.max(1, Math.min(8, parseInt(document.getElementById('drift-pops').value, 10) || 5));
+      appState.drift.p0 = p0;
+      appState.drift.gens = gens;
+      appState.drift.pops = pops;
+      saveState();
+
+      // Binomial sampling (using normal approx when 2N > 2000 for speed & exact binomial when smaller)
+      const twoN = 2 * N_raw;
+      const colors = [getCssVar('--data-1'), getCssVar('--data-2'), getCssVar('--data-3'), getCssVar('--data-4'), getCssVar('--data-5'), getCssVar('--primary'), getCssVar('--secondary'), getCssVar('--error')];
+      const series = [];
+      const outcomes = [];
+
+      for (let k = 0; k < pops; k++) {
+        let p = p0;
+        const pts = [p];
+        let outcome = '持續多態性';
+        for (let g = 1; g <= gens; g++) {
+          if (p <= 0) { pts.push(0); continue; }
+          if (p >= 1) { pts.push(1); continue; }
+          let nextP = p;
+          if (twoN <= 4000) {
+            let count = 0;
+            for (let i = 0; i < twoN; i++) {
+              if (Math.random() < p) count++;
+            }
+            nextP = count / twoN;
+          } else {
+            // Normal approximation to Binomial(2N, p) / 2N
+            const u1 = Math.max(1e-12, Math.random());
+            const u2 = Math.random();
+            const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+            const sd = Math.sqrt(p * (1 - p) / twoN);
+            nextP = Math.max(0, Math.min(1, p + z * sd));
+          }
+          p = nextP;
+          pts.push(p);
+          if (p === 1 && outcome === '持續多態性') outcome = `第 ${g} 代固定 (p=1.0)`;
+          if (p === 0 && outcome === '持續多態性') outcome = `第 ${g} 代消失 (p=0.0)`;
+        }
+        series.push(pts);
+        outcomes.push(`族群 ${k + 1}：${outcome}`);
+      }
+
+      const svg = document.getElementById('drift-svg');
+      if (!svg) return;
+      const padL = 42, padR = 16, padT = 16, padB = 28;
+      const w = 520 - padL - padR;
+      const h = 230 - padT - padB;
+      let html = '';
+      [0, 0.25, 0.5, 0.75, 1].forEach(tick => {
+        const y = padT + (1 - tick) * h;
+        html += `<line x1="${padL}" y1="${y}" x2="${padL + w}" y2="${y}" class="svg-grid"/>`;
+        html += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" class="svg-text">${tick.toFixed(2)}</text>`;
+      });
+      html += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" class="svg-axis"/>`;
+      html += `<line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" class="svg-axis"/>`;
+      html += `<text x="${padL + w / 2}" y="222" text-anchor="middle" class="svg-text">世代數 (Generations, 0–${gens})</text>`;
+
+      series.forEach((pts, idx) => {
+        const d = pts.map((val, g) => {
+          const x = padL + (g / gens) * w;
+          const y = padT + (1 - val) * h;
+          return `${g === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        html += `<path d="${d}" fill="none" stroke="${colors[idx % colors.length]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      });
+      svg.innerHTML = html;
+      document.getElementById('drift-events').innerHTML = `<strong>模擬結果（N = ${N_raw.toLocaleString()}）：</strong>` + outcomes.join(' ｜ ');
+    }
+
+    // 27-3 Migration
+    function toggleMigMode() {
+      const mode = document.getElementById('mig-mode').value;
+      appState.migration.mode = mode;
+      document.getElementById('mig-wrap-m').style.display = mode === 'direct' ? 'grid' : 'none';
+      document.getElementById('mig-wrap-counts').style.display = mode === 'counts' ? 'grid' : 'none';
+      calcMigration();
+    }
+    function calcMigration() {
+      const mode = document.getElementById('mig-mode').value;
+      let m = 0;
+      if (mode === 'direct') {
+        m = Math.max(0, Math.min(1, parseFloat(document.getElementById('mig-m').value) || 0));
+      } else {
+        const nd = Math.max(0, parseFloat(document.getElementById('mig-nd').value) || 0);
+        const nr = Math.max(1, parseFloat(document.getElementById('mig-nr').value) || 1);
+        m = nd / (nd + nr);
+      }
+      const pd = Math.max(0, Math.min(1, parseFloat(document.getElementById('mig-pd').value) || 0));
+      const pr = Math.max(0, Math.min(1, parseFloat(document.getElementById('mig-pr').value) || 0));
+      const pc = (1 - m) * pr + m * pd;
+      const dp = pc - pr;
+
+      appState.migration = {
+        mode, m,
+        nd: parseFloat(document.getElementById('mig-nd').value) || 0,
+        nr: parseFloat(document.getElementById('mig-nr').value) || 1,
+        pd, pr
+      };
+      document.getElementById('mig-out-m').textContent = m.toFixed(4);
+      document.getElementById('mig-out-pc').textContent = pc.toFixed(4);
+      document.getElementById('mig-out-dp').textContent = (dp >= 0 ? '+' : '') + dp.toFixed(4);
+
+      const svg = document.getElementById('mig-svg');
+      if (svg) {
+        const x1 = 40, x2 = 420;
+        const px = v => x1 + v * (x2 - x1);
+        svg.innerHTML = `
+          <line x1="${x1}" y1="55" x2="${x2}" y2="55" class="svg-axis"/>
+          <text x="${x1}" y="82" text-anchor="middle" class="svg-text">0.0</text>
+          <text x="${(x1+x2)/2}" y="82" text-anchor="middle" class="svg-text">0.5</text>
+          <text x="${x2}" y="82" text-anchor="middle" class="svg-text">1.0</text>
+          <line x1="${px(pr)}" y1="55" x2="${px(pc)}" y2="55" stroke="${getCssVar('--data-1')}" stroke-width="4"/>
+          <circle cx="${px(pr)}" cy="55" r="6" fill="${getCssVar('--data-4')}"/>
+          <circle cx="${px(pd)}" cy="55" r="6" fill="${getCssVar('--data-2')}"/>
+          <circle cx="${px(pc)}" cy="55" r="7" fill="${getCssVar('--data-1')}"/>
+          <text x="${px(pr)}" y="34" text-anchor="middle" class="svg-text">pR=${pr.toFixed(2)}</text>
+          <text x="${px(pd)}" y="34" text-anchor="middle" class="svg-text">pD=${pd.toFixed(2)}</text>
+          <text x="${px(pc)}" y="100" text-anchor="middle" class="svg-label">混合後 pC=${pc.toFixed(3)}</text>
+        `;
+      }
+      saveState();
+    }
+
+    // 27-4 Microevolution Mechanisms
+    const MICRO_DATA = [
+      {
+        key: 'mutation', name: `突變（Mutation）`, allele: `極微弱（極罕見）`, geno: `極微弱`, adapt: `否（隨機）`,
+        note: `新等位基因的終極來源，但無法單獨大幅改變頻率（約 10⁻⁶）`,
+        detail: `<strong>突變（Mutation）</strong>：為基因庫提供全新等位基因的唯一來源。但因為自然突變率極低（每百萬個基因拷貝約 1 次），無法單獨推動微演化的大幅改變，需搭配天擇、漂變或遷徙才能放大比例。`
+      },
+      {
+        key: 'selection', name: `天擇（Natural Selection）`, allele: `是（顯著改變）`, geno: `是（顯著改變）`, adapt: `是（唯一機制）`,
+        note: `依相對適應度 w 淘汰或保留，四模式：方向、平衡、分歧、穩定`,
+        detail: `<strong>天擇（Natural Selection）</strong>：唯一定向增加族群對環境適應性（Adaptation）的機制。藉由不同基因型的生殖成功率（Relative fitness, w）差異，改變等位基因與基因型頻率。`
+      },
+      {
+        key: 'drift', name: `遺傳漂變（Genetic Drift）`, allele: `是（隨機波動）`, geno: `是（隨機改變）`, adapt: `否（隨機不看優劣）`,
+        note: `小族群效應劇烈；瓶頸效應（獵豹）與創始者效應（阿米什人）`,
+        detail: `<strong>遺傳漂變（Genetic Drift）</strong>：因隨機抽樣誤差導致頻率波動，方向完全隨機（有益、中性、有害基因皆可能固定或消失），最終會降低族群遺傳多樣性並走向單態性。`
+      },
+      {
+        key: 'migration', name: `遷徙（Migration / Gene Flow）`, allele: `是（視差異與 m）`, geno: `是`, adapt: `不一定（可能帶來不適應基因）`,
+        note: `雙向遷徙縮小兩族群間差異，並增加單一族群內變異`,
+        detail: `<strong>遷徙與基因流（Migration / Gene Flow）</strong>：將供應族群的等位基因帶入受體族群（ΔpC = m(pD - pR)）。注意在遺傳負荷章節中，遷徙也可能帶入不適應本地環境的外來基因而拉低平均適應度。`
+      },
+      {
+        key: 'nonrandom', name: `非隨機交配（Nonrandom Mating）`, allele: `否（不改變！）`, geno: `是（同型↑ 異型↓）`, adapt: `否`,
+        note: `高頻考點！近親繁殖提高同型合子比例，使有害隱性顯現（近交衰退）`,
+        detail: `<strong>非隨機交配（Nonrandom Mating）</strong>：包含選型交配與近親繁殖（Inbreeding）。它<strong>不會改變等位基因頻率</strong>（p、q 維持不變），但會大幅改變基因型頻率——增加同型合子比例、減少異型合子比例，進而引發近交衰退。`
+      }
+    ];
+    function selectMicro(key, btn) {
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll('.choice-chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+      }
+      const item = MICRO_DATA.find(d => d.key === key) || MICRO_DATA[0];
+      document.getElementById('micro-detail').innerHTML = item.detail;
+    }
+    function initMicroTable() {
+      const tbody = document.getElementById('micro-table-body');
+      if (tbody) {
+        tbody.innerHTML = MICRO_DATA.map(d => `
+          <tr>
+            <td><strong>${d.name}</strong></td>
+            <td>${d.allele}</td>
+            <td>${d.geno}</td>
+            <td>${d.adapt}</td>
+            <td>${d.note}</td>
+          </tr>
+        `).join('');
+      }
+      selectMicro('mutation');
+    }
+
+    /* ==================== CH 28 TOOLS ==================== */
+    // 28-1 Distribution Mean, Variance, SD
+    function renderDistTable() {
+      const tbody = document.getElementById('dist-rows');
+      if (!tbody) return;
+      tbody.innerHTML = appState.distRows.map((r, i) => `
+        <tr>
+          <td><input type="number" step="0.5" value="${r.x}" oninput="updateDistRow(${i}, 'x', this.value)" aria-label="數值 ${i+1}"></td>
+          <td><input type="number" min="0" step="1" value="${r.f}" oninput="updateDistRow(${i}, 'f', this.value)" aria-label="次數 ${i+1}"></td>
+          <td><button class="btn btn-secondary btn-sm" onclick="delDistRow(${i})">刪除</button></td>
+        </tr>
+      `).join('');
+      calcDist();
+    }
+    function updateDistRow(idx, field, val) {
+      appState.distRows[idx][field] = parseFloat(val) || 0;
+      calcDist();
+      saveState();
+    }
+    function addDistRow() {
+      const last = appState.distRows[appState.distRows.length - 1];
+      appState.distRows.push({ x: last ? last.x + 1 : 60, f: 1 });
+      renderDistTable();
+      saveState();
+    }
+    function delDistRow(idx) {
+      if (appState.distRows.length <= 2) return;
+      appState.distRows.splice(idx, 1);
+      renderDistTable();
+      saveState();
+    }
+    function loadDistPreset(name) {
+      if (name === 'students') {
+        appState.distRows = [
+          { x: 61, f: 1 }, { x: 62, f: 2 }, { x: 63, f: 3 }, { x: 64, f: 5 },
+          { x: 65, f: 7 }, { x: 66, f: 9 }, { x: 67, f: 13 }, { x: 68, f: 14 },
+          { x: 69, f: 11 }, { x: 70, f: 8 }, { x: 71, f: 5 }, { x: 72, f: 3 }, { x: 73, f: 1 }
+        ];
+      }
+      renderDistTable();
+      saveState();
+    }
+    function calcDist() {
+      const rows = appState.distRows.filter(r => r.f > 0);
+      let N = 0, sumFX = 0;
+      rows.forEach(r => { N += r.f; sumFX += r.f * r.x; });
+      if (N < 2) return;
+      const mean = sumFX / N;
+      let sumSq = 0;
+      rows.forEach(r => { sumSq += r.f * Math.pow(r.x - mean, 2); });
+      const variance = sumSq / (N - 1);
+      const sd = Math.sqrt(variance);
+
+      document.getElementById('dist-out-n').textContent = N;
+      document.getElementById('dist-out-mean').textContent = mean.toFixed(2);
+      document.getElementById('dist-out-var').textContent = variance.toFixed(2);
+      document.getElementById('dist-out-sd').textContent = sd.toFixed(2);
+      document.getElementById('dist-out-ranges').textContent = `±1 SD: ${(mean-sd).toFixed(1)}–${(mean+sd).toFixed(1)}`;
+      document.getElementById('dist-range-summary').innerHTML =
+        `<strong>常態分布黃金比例區間：</strong><br>` +
+        `• ±1 SD（68.3% 個體）：<strong>${(mean - sd).toFixed(2)} ~ ${(mean + sd).toFixed(2)}</strong><br>` +
+        `• ±2 SD（95.4% 個體）：<strong>${(mean - 2*sd).toFixed(2)} ~ ${(mean + 2*sd).toFixed(2)}</strong>（單尾超過 +2 SD 約 (100% - 95.4%)/2 = 2.3%）<br>` +
+        `• ±3 SD（99.7% 個體）：<strong>${(mean - 3*sd).toFixed(2)} ~ ${(mean + 3*sd).toFixed(2)}</strong>`;
+
+      // Render SVG Histogram + Normal Curve
+      const svg = document.getElementById('dist-svg');
+      if (!svg) return;
+      const padL = 36, padR = 20, padT = 26, padB = 34;
+      const w = 520 - padL - padR;
+      const h = 240 - padT - padB;
+      const minX = Math.min(...rows.map(r => r.x), mean - 3.2 * sd);
+      const maxX = Math.max(...rows.map(r => r.x), mean + 3.2 * sd);
+      const maxF = Math.max(...rows.map(r => r.f / N), sd > 0 ? 1 / (sd * Math.sqrt(2 * Math.PI)) : 0.2) * 1.15;
+      const px = x => padL + ((x - minX) / (maxX - minX)) * w;
+      const py = density => padT + h - (density / maxF) * h;
+
+      let html = '';
+      // Shaded +/- 1, 2, 3 SD bands
+      if (sd > 0) {
+        const x1L = Math.max(padL, px(mean - sd)), x1R = Math.min(padL + w, px(mean + sd));
+        const x2L = Math.max(padL, px(mean - 2*sd)), x2R = Math.min(padL + w, px(mean + 2*sd));
+        html += `<rect x="${x2L.toFixed(1)}" y="${padT}" width="${Math.max(0, x2R - x2L).toFixed(1)}" height="${h}" fill="${getCssVar('--primary-container')}" opacity="0.45"/>`;
+        html += `<rect x="${x1L.toFixed(1)}" y="${padT}" width="${Math.max(0, x1R - x1L).toFixed(1)}" height="${h}" fill="${getCssVar('--surface-container')}" opacity="0.75"/>`;
+      }
+
+      // Bars
+      const barW = Math.max(6, Math.min(28, w / Math.max(6, rows.length) * 0.7));
+      rows.forEach(r => {
+        const cx = px(r.x);
+        const dens = r.f / N;
+        const bh = (dens / maxF) * h;
+        html += `<rect x="${(cx - barW/2).toFixed(1)}" y="${(padT + h - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${getCssVar('--data-2')}" opacity="0.75"/>`;
+      });
+
+      // Normal Curve
+      if (sd > 0) {
+        let pathD = '';
+        for (let i = 0; i <= 80; i++) {
+          const xVal = minX + (i / 80) * (maxX - minX);
+          const z = (xVal - mean) / sd;
+          const pdf = (1 / (sd * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+          const X = px(xVal), Y = py(pdf);
+          pathD += `${i === 0 ? 'M' : 'L'}${X.toFixed(1)},${Y.toFixed(1)} `;
+        }
+        html += `<path d="${pathD}" fill="none" stroke="${getCssVar('--data-1')}" stroke-width="2.5"/>`;
+        [-3, -2, -1, 0, 1, 2, 3].forEach(k => {
+          const xv = mean + k * sd;
+          if (xv >= minX && xv <= maxX) {
+            const xPos = px(xv);
+            html += `<line x1="${xPos.toFixed(1)}" y1="${padT}" x2="${xPos.toFixed(1)}" y2="${padT + h}" class="svg-grid"/>`;
+            const lbl = k === 0 ? 'X̄' : (k > 0 ? `+${k}SD` : `${k}SD`);
+            html += `<text x="${xPos.toFixed(1)}" y="${padT + h + 14}" text-anchor="middle" class="svg-text">${lbl}</text>`;
+          }
+        });
+      }
+      html += `<line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" class="svg-axis"/>`;
+      svg.innerHTML = html;
+    }
+
+    // 28-2 Covariance & Correlation
+    function renderCorrTable() {
+      const tbody = document.getElementById('corr-rows');
+      if (!tbody) return;
+      tbody.innerHTML = appState.corrRows.map((r, i) => `
+        <tr>
+          <td class="td-num">${i + 1}</td>
+          <td><input type="number" step="0.1" value="${r.x}" oninput="updateCorrRow(${i}, 'x', this.value)" aria-label="X ${i+1}"></td>
+          <td><input type="number" step="0.1" value="${r.y}" oninput="updateCorrRow(${i}, 'y', this.value)" aria-label="Y ${i+1}"></td>
+          <td><button class="btn btn-secondary btn-sm" onclick="delCorrRow(${i})">刪除</button></td>
+        </tr>
+      `).join('');
+      calcCorr();
+    }
+    function updateCorrRow(idx, field, val) {
+      appState.corrRows[idx][field] = parseFloat(val) || 0;
+      calcCorr();
+      saveState();
+    }
+    function addCorrRow() {
+      appState.corrRows.push({ x: 170, y: 171 });
+      renderCorrTable();
+      saveState();
+    }
+    function delCorrRow(idx) {
+      if (appState.corrRows.length <= 3) return;
+      appState.corrRows.splice(idx, 1);
+      renderCorrTable();
+      saveState();
+    }
+    function loadCorrPreset() {
+      appState.corrRows = [
+        { x: 160, y: 163 }, { x: 164, y: 166 }, { x: 168, y: 167 }, { x: 170, y: 172 },
+        { x: 172, y: 171 }, { x: 175, y: 177 }, { x: 178, y: 179 }, { x: 182, y: 181 }
+      ];
+      renderCorrTable();
+      saveState();
+    }
+    function calcCorr() {
+      const rows = appState.corrRows;
+      const N = rows.length;
+      if (N < 3) return;
+      const mx = rows.reduce((s, r) => s + r.x, 0) / N;
+      const my = rows.reduce((s, r) => s + r.y, 0) / N;
+      let sxx = 0, syy = 0, sxy = 0;
+      rows.forEach(r => {
+        const dx = r.x - mx, dy = r.y - my;
+        sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+      });
+      const cov = sxy / (N - 1);
+      const sdx = Math.sqrt(sxx / (N - 1));
+      const sdy = Math.sqrt(syy / (N - 1));
+      const rVal = (sdx > 0 && sdy > 0) ? cov / (sdx * sdy) : 0;
+
+      document.getElementById('corr-out-cov').textContent = cov.toFixed(2);
+      document.getElementById('corr-out-means').textContent = `X̄ = ${mx.toFixed(1)}, Ȳ = ${my.toFixed(1)}`;
+      document.getElementById('corr-out-r').textContent = rVal.toFixed(3);
+      document.getElementById('corr-out-df').textContent = N - 2;
+      document.getElementById('corr-out-n').textContent = `成對樣本 N = ${N}`;
+
+      const svg = document.getElementById('corr-svg');
+      if (!svg) return;
+      const padL = 44, padR = 16, padT = 16, padB = 30;
+      const w = 480 - padL - padR, h = 230 - padT - padB;
+      const minX = Math.min(...rows.map(r => r.x)), maxX = Math.max(...rows.map(r => r.x));
+      const minY = Math.min(...rows.map(r => r.y)), maxY = Math.max(...rows.map(r => r.y));
+      const spanX = Math.max(1, maxX - minX), spanY = Math.max(1, maxY - minY);
+      const px = x => padL + ((x - minX + spanX * 0.1) / (spanX * 1.2)) * w;
+      const py = y => padT + h - ((y - minY + spanY * 0.1) / (spanY * 1.2)) * h;
+
+      let html = `
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" class="svg-axis"/>
+        <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" class="svg-axis"/>
+      `;
+      if (sxx > 0) {
+        const slope = sxy / sxx;
+        const intercept = my - slope * mx;
+        const rx1 = minX - spanX * 0.05, rx2 = maxX + spanX * 0.05;
+        html += `<line x1="${px(rx1).toFixed(1)}" y1="${py(slope*rx1+intercept).toFixed(1)}" x2="${px(rx2).toFixed(1)}" y2="${py(slope*rx2+intercept).toFixed(1)}" stroke="${getCssVar('--data-2')}" stroke-width="2" stroke-dasharray="4 3"/>`;
+      }
+      rows.forEach(r => {
+        html += `<circle cx="${px(r.x).toFixed(1)}" cy="${py(r.y).toFixed(1)}" r="5" fill="${getCssVar('--data-1')}"/>`;
+      });
+      html += `<text x="${padL + w/2}" y="222" text-anchor="middle" class="svg-text">變數 X（r = ${rVal.toFixed(3)}，df = ${N-2}）</text>`;
+      svg.innerHTML = html;
+    }
+
+    // 28-3 Polygenic Inheritance
+    function comb(n, k) {
+      let res = 1;
+      for (let i = 1; i <= k; i++) res = res * (n - i + 1) / i;
+      return res;
+    }
+    function updatePoly() {
+      const n = parseInt(document.getElementById('poly-n').value, 10) || 2;
+      const env = parseInt(document.getElementById('poly-env').value, 10) || 0;
+      appState.poly = { n, env };
+      document.getElementById('poly-n-label').textContent = `n = ${n} 對`;
+      document.getElementById('poly-env-label').textContent = `${env}%`;
+      const classes = 2 * n + 1;
+      const denom = Math.pow(4, n);
+      document.getElementById('poly-out-classes').textContent = `${classes} 類`;
+      document.getElementById('poly-out-ext').textContent = `1 / ${denom}`;
+      document.getElementById('poly-out-pct').textContent = `${((1 / denom) * 100).toFixed(2)}%（全顯或全隱）`;
+
+      const probs = [];
+      const total = Math.pow(2, 2 * n);
+      for (let k = 0; k <= 2 * n; k++) {
+        probs.push(comb(2 * n, k) / total);
+      }
+      const svg = document.getElementById('poly-svg');
+      if (!svg) return;
+      const padL = 36, padR = 16, padT = 18, padB = 30;
+      const w = 500 - padL - padR, h = 220 - padT - padB;
+      const maxP = Math.max(...probs) * 1.15;
+      const stepW = w / classes;
+      let html = `<line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" class="svg-axis"/>`;
+
+      probs.forEach((p, i) => {
+        const x = padL + i * stepW + stepW * 0.15;
+        const bw = stepW * 0.7;
+        const bh = (p / maxP) * h;
+        html += `<rect x="${x.toFixed(1)}" y="${(padT + h - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${getCssVar('--data-2')}" opacity="0.7"/>`;
+        html += `<text x="${(x + bw/2).toFixed(1)}" y="${padT + h + 16}" text-anchor="middle" class="svg-text">${i}</text>`;
+      });
+
+      // Convolve discrete binomial with environmental Gaussian spread
+      const sigma = Math.max(0.22, (env / 100) * (0.6 + n * 0.25));
+      let curvePath = '';
+      const pts = 90;
+      let curveVals = [];
+      for (let s = 0; s <= pts; s++) {
+        const xPosVal = -0.5 + (s / pts) * classes;
+        let density = 0;
+        probs.forEach((p, k) => {
+          const z = (xPosVal - k) / sigma;
+          density += p * (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+        });
+        curveVals.push({ xPosVal, density });
+      }
+      const scaleFactor = Math.max(...probs) / Math.max(...curveVals.map(v => v.density)) * (env === 0 ? 1 : 0.92);
+      curveVals.forEach((v, s) => {
+        const X = padL + ((v.xPosVal + 0.5) / classes) * w;
+        const Y = padT + h - ((v.density * scaleFactor) / maxP) * h;
+        curvePath += `${s === 0 ? 'M' : 'L'}${X.toFixed(1)},${Y.toFixed(1)} `;
+      });
+      html += `<path d="${curvePath}" fill="none" stroke="${getCssVar('--data-1')}" stroke-width="2.5"/>`;
+      html += `<text x="${padL + w/2}" y="214" text-anchor="middle" class="svg-text">加分等位基因數目（0 至 ${2*n}）</text>`;
+      svg.innerHTML = html;
+      saveState();
+    }
+
+    // 28-4 Realized Heritability
+    function toggleHeritMode() {
+      const m = document.getElementById('herit-mode').value;
+      appState.herit.mode = m;
+      document.getElementById('herit-wrap-xo').style.display = m === 'calcH' ? 'grid' : 'none';
+      document.getElementById('herit-wrap-h').style.display = m === 'predictXo' ? 'grid' : 'none';
+      calcHeritability();
+    }
+    function loadHeritPreset() {
+      document.getElementById('herit-mode').value = 'predictXo';
+      document.getElementById('herit-x').value = 1.4;
+      document.getElementById('herit-xp').value = 2.0;
+      document.getElementById('herit-h').value = 0.42;
+      toggleHeritMode();
+    }
+    function calcHeritability() {
+      const mode = document.getElementById('herit-mode').value;
+      const X = parseFloat(document.getElementById('herit-x').value) || 0;
+      const Xp = parseFloat(document.getElementById('herit-xp').value) || 0;
+      const S = Xp - X;
+      let R = 0, h2 = 0, Xo = 0;
+
+      if (mode === 'calcH') {
+        Xo = parseFloat(document.getElementById('herit-xo').value) || 0;
+        R = Xo - X;
+        h2 = Math.abs(S) > 1e-9 ? R / S : 0;
+      } else {
+        h2 = Math.max(0, Math.min(1, parseFloat(document.getElementById('herit-h').value) || 0));
+        R = h2 * S;
+        Xo = X + R;
+      }
+      appState.herit = { mode, x: X, xp: Xp, xo: Xo, h: h2 };
+
+      document.getElementById('herit-out-s').textContent = S.toFixed(2);
+      document.getElementById('herit-out-r').textContent = R.toFixed(2);
+      document.getElementById('herit-out-h2').textContent = h2.toFixed(2);
+      document.getElementById('herit-out-xo-note').textContent = `子代平均 X̄₀ = ${Xo.toFixed(2)}`;
+
+      const status = document.getElementById('herit-status');
+      if (Math.abs(S) <= 1e-9) {
+        status.className = 'notice-box notice-warn';
+        status.textContent = '選擇差 S = 0（選中親代與原族群平均相同），無法藉由選種推算反應或遺傳率。';
+      } else if (h2 < 0 || h2 > 1) {
+        status.className = 'notice-box notice-warn';
+        status.textContent = `注意：目前算出的 h²_N = ${h2.toFixed(2)} 超出理論範圍 [0, 1]，實務上可能受到抽樣誤差或環境波動影響。`;
+      } else {
+        status.className = 'notice-box notice-info';
+        status.textContent = `選種差 S = ${S.toFixed(2)}、反應 R = ${R.toFixed(2)}，狹義遺傳率 h²_N = ${h2.toFixed(2)}，預測／實測子代平均為 ${Xo.toFixed(2)}。`;
+      }
+      saveState();
+    }
+
+    /* ==================== CH 29 TOOLS ==================== */
+    // 29-1 Reproductive Isolation Classifier
+    const ISO_TYPES_PRE = [
+      { id: 'habitat', label: `棲地隔離（Habitat）` },
+      { id: 'temporal', label: `繁殖季節不同（Temporal）` },
+      { id: 'behavioral', label: `求偶行為差異（Behavioral）` },
+      { id: 'mechanical', label: `生殖構造不合（Mechanical）` },
+      { id: 'gametic', label: `配子不相容（Gametic）` }
+    ];
+    const ISO_TYPES_POST = [
+      { id: 'inviability', label: `雜交合子無法發育存活（Hybrid inviability）` },
+      { id: 'sterility', label: `雜交後代不孕（Hybrid sterility）` },
+      { id: 'breakdown', label: `雜交第二代衰弱（Hybrid breakdown）` }
+    ];
+    const ISO_ITEMS = [
+      { q: `兩群近緣物種生活在同區域，但一群只棲息於乾燥樹冠、另一群只棲息於潮濕地面而無法相遇交配。`, ans: 'habitat', group: '合子前隔離' },
+      { q: `兩種青蛙雖住同一池塘，但一種在早春繁殖、另一種在盛夏繁殖，交配時期完全錯開。`, ans: 'temporal', group: '合子前隔離' },
+      { q: `兩群鳥類擁有截然不同的求偶鳴叫模式與求偶舞步，雌鳥對異群雄鳥的求偶毫無反應。`, ans: 'behavioral', group: '合子前隔離' },
+      { q: `兩種昆蟲或植物花朵與授粉昆蟲的生殖器官構造大小形狀完全不合，無法完成交配或傳粉。`, ans: 'mechanical', group: '合子前隔離' },
+      { q: `兩種海洋無脊椎動物同時將精子與卵子排入海中，但精子無法辨識異種卵細胞膜而無法受精。`, ans: 'gametic', group: '合子前隔離' },
+      { q: `兩物種雖成功受精形成雜交合子，但雜交胚胎在發育早期即死亡，無法發育成活體。`, ans: 'inviability', group: '合子後隔離' },
+      { q: `馬與驢交配生出強壯的騾子，但騾子因染色體配對異常而沒有生育能力。`, ans: 'sterility', group: '合子後隔離' },
+      { q: `兩物種產生的 F₁ 雜交後代仍健康且可育，但 F₁ 互交產生的 F₂ 後代卻體弱、適應力極低或不育。`, ans: 'breakdown', group: '合子後隔離' }
+    ];
+    let isoIdx = 0;
+
+    function initIsoTool() {
+      const preEl = document.getElementById('iso-pre-choices');
+      const postEl = document.getElementById('iso-post-choices');
+      if (preEl) {
+        preEl.innerHTML = ISO_TYPES_PRE.map(t => `<button class="choice-chip" onclick="checkIso('${t.id}', this)">${t.label}</button>`).join('');
+      }
+      if (postEl) {
+        postEl.innerHTML = ISO_TYPES_POST.map(t => `<button class="choice-chip" onclick="checkIso('${t.id}', this)">${t.label}</button>`).join('');
+      }
+      renderIsoPrompt();
+    }
+    function renderIsoPrompt() {
+      const item = ISO_ITEMS[isoIdx];
+      document.getElementById('iso-progress').textContent = `${isoIdx + 1} / ${ISO_ITEMS.length}`;
+      document.getElementById('iso-prompt').textContent = item.q;
+      document.querySelectorAll('#iso-pre-choices .choice-chip, #iso-post-choices .choice-chip').forEach(b => b.classList.remove('selected'));
+      const done = Object.values(appState.isoScoreMap).filter(Boolean).length;
+      document.getElementById('iso-score').textContent = `${done} / ${ISO_ITEMS.length}`;
+      document.getElementById('iso-feedback').className = 'notice-box notice-info';
+      document.getElementById('iso-feedback').textContent = '請點選上方最符合該情境的隔離機制進行判斷。';
+    }
+    function checkIso(choiceId, btn) {
+      document.querySelectorAll('#iso-pre-choices .choice-chip, #iso-post-choices .choice-chip').forEach(b => b.classList.remove('selected'));
+      if (btn) btn.classList.add('selected');
+      const item = ISO_ITEMS[isoIdx];
+      const ok = choiceId === item.ans;
+      appState.isoScoreMap[isoIdx] = ok;
+      const done = Object.values(appState.isoScoreMap).filter(Boolean).length;
+      document.getElementById('iso-score').textContent = `${done} / ${ISO_ITEMS.length}`;
+      const fb = document.getElementById('iso-feedback');
+      const ansObj = [...ISO_TYPES_PRE, ...ISO_TYPES_POST].find(x => x.id === item.ans);
+      if (ok) {
+        fb.className = 'notice-box notice-ok';
+        fb.textContent = `判斷正確！此為「${item.group}」中的「${ansObj.label}」。`;
+      } else {
+        fb.className = 'notice-box notice-err';
+        fb.textContent = `再想一下！正確歸類為「${item.group} — ${ansObj.label}」。`;
+      }
+      saveState();
+    }
+    function isoPrev() { isoIdx = (isoIdx - 1 + ISO_ITEMS.length) % ISO_ITEMS.length; renderIsoPrompt(); }
+    function isoNext() { isoIdx = (isoIdx + 1) % ISO_ITEMS.length; renderIsoPrompt(); }
+
+    // 29-2 Speciation Mode & Path Classifier
+    const SPEC_ITEMS = [
+      { q: `一對鳥類被暴風吹到距離大陸遙遠的無人荒島（伴隨創始者效應），因地理隔離與島上獨特天擇，分化出與原大陸族群不能通婚的新物種。`, mode: 'allopatric', path: 'cladogenesis', exp: `被海洋完全隔開屬異域種化（Allopatric）；原本 1 個大陸物種分裂出新的島嶼物種，物種總數增加，屬分支演化（Cladogenesis）。` },
+      { q: `兩群草本植物分布於相鄰的重金屬污染礦區與乾淨草地之間（無高山海洋阻隔），兩側受到不同天擇，交界處形成雜交帶（Hybrid zone），雜交後代適應力低而逐步分化成兩個物種。`, mode: 'parapatric', path: 'cladogenesis', exp: `相鄰分布且存在雜交帶屬鄰域種化（Parapatric），單一物種分支為二，屬分支演化（Cladogenesis）。` },
+      { q: `同一座湖泊內的魚群沒有地理阻隔，但一部分專吃湖底螺類、另一部分專吃水面浮游生物，透過強烈分歧性選擇與交配偏好演化為兩個生殖隔離的物種。`, mode: 'sympatric', path: 'cladogenesis', exp: `同一區域無物理隔離發生種化屬同域種化（Sympatric），分裂成兩物種屬分支演化（Cladogenesis）。` },
+      { q: `同一塊農地上的二倍體與四倍體植物雜交並發生染色體倍增，瞬間產生可育的異源多倍體（Allopolyploid）新物種，與原親代植物產生生殖隔離（雜交為不孕三倍體）。`, mode: 'sympatric', path: 'cladogenesis', exp: `植物多倍體化是在無地理隔離下瞬間產生生殖隔離的典型同域種化（Sympatric），並分支出新物種（Cladogenesis）。` },
+      { q: `某海島鳥類被山脈隆起分為東西兩群，各自累積突變並在數萬年後再相遇時已無法交配繁殖（相較於原址緩慢轉變為新物種而未分裂的前進演化 Anagenesis）。`, mode: 'allopatric', path: 'cladogenesis', exp: `地質屏障造成異域種化（Allopatric），且單一譜系分裂為二（Cladogenesis），這也是自然界最普遍的種化路徑。` }
+    ];
+    let specIdx = 0;
+    let specPick = { mode: null, path: null };
+
+    function renderSpecPrompt() {
+      const item = SPEC_ITEMS[specIdx];
+      specPick = { mode: null, path: null };
+      document.getElementById('spec-progress').textContent = `${specIdx + 1} / ${SPEC_ITEMS.length}`;
+      document.getElementById('spec-prompt').textContent = item.q;
+      document.querySelectorAll('#spec-mode-choices .choice-chip, #spec-path-choices .choice-chip').forEach(b => b.classList.remove('selected'));
+      const done = Object.values(appState.specScoreMap).filter(Boolean).length;
+      document.getElementById('spec-score').textContent = `${done} / ${SPEC_ITEMS.length}`;
+      document.getElementById('spec-feedback').className = 'notice-box notice-info';
+      document.getElementById('spec-feedback').textContent = '請同時選出「種化模式」與「演化路徑」後點擊提交判斷。';
+    }
+    function pickSpec(kind, val, btn) {
+      specPick[kind] = val;
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll('.choice-chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+      }
+    }
+    function checkSpec() {
+      if (!specPick.mode || !specPick.path) {
+        const fb = document.getElementById('spec-feedback');
+        fb.className = 'notice-box notice-warn';
+        fb.textContent = '請先完成步驟 1 與步驟 2 的選項，再點擊提交判斷。';
+        return;
+      }
+      const item = SPEC_ITEMS[specIdx];
+      const ok = specPick.mode === item.mode && specPick.path === item.path;
+      appState.specScoreMap[specIdx] = ok;
+      const done = Object.values(appState.specScoreMap).filter(Boolean).length;
+      document.getElementById('spec-score').textContent = `${done} / ${SPEC_ITEMS.length}`;
+      const fb = document.getElementById('spec-feedback');
+      fb.className = ok ? 'notice-box notice-ok' : 'notice-box notice-err';
+      fb.textContent = (ok ? '完全正確！' : '判斷未完全正確。') + item.exp;
+      saveState();
+    }
+    function specPrev() { specIdx = (specIdx - 1 + SPEC_ITEMS.length) % SPEC_ITEMS.length; renderSpecPrompt(); }
+    function specNext() { specIdx = (specIdx + 1) % SPEC_ITEMS.length; renderSpecPrompt(); }
+
+    // 29-3 Orthologs vs Paralogs
+    const ORTHO_ITEMS = [
+      { q: `比較「人類 α-血紅蛋白基因」與「馬的 α-血紅蛋白基因」（兩者僅差 25 個胺基酸）。`, type: 'ortholog', event: 'speciation', exp: `兩者位於不同物種且來自共同祖先的同一基因，因哺乳類物種分化（Speciation）而分開，屬直系同源基因（Orthologs），可用來建立物種演化樹。` },
+      { q: `比較「人類 α-血紅蛋白基因」與「人類 β-血紅蛋白基因」（兩者差異高達 84 個胺基酸）。`, type: 'paralog', event: 'duplication', exp: `兩者同在人類基因組內，是遠古發生基因重複（Gene duplication）形成基因家族的產物，屬旁系同源基因（Paralogs），不能用來推算人類與其他物種的分化時間。` },
+      { q: `比較「人類 α-血紅蛋白基因」與「馬的 β-血紅蛋白基因」。`, type: 'paralog', event: 'duplication', exp: `α 與 β 鏈的分化源於遠早於哺乳類分家前的基因重複事件，因此即使在不同物種間比較 α 與 β，仍屬旁系同源基因（Paralogs）。` },
+      { q: `古 DNA 分析比較「已滅絕紐西蘭恐鳥」與「現生無翼鳥」各自體內對應的單一線粒體／同源基因，藉此重建親緣關係。`, type: 'ortholog', event: 'speciation', exp: `重建跨物種（含滅絕與現生物種）真實演化分家時間，必須比較因物種分化而傳承的直系同源基因（Orthologs）。` }
+    ];
+    let orthoIdx = 0;
+    let orthoPick = { type: null, event: null };
+
+    function renderOrthoPrompt() {
+      const item = ORTHO_ITEMS[orthoIdx];
+      orthoPick = { type: null, event: null };
+      document.getElementById('ortho-progress').textContent = `${orthoIdx + 1} / ${ORTHO_ITEMS.length}`;
+      document.getElementById('ortho-prompt').textContent = item.q;
+      document.querySelectorAll('#ortho-type-choices .choice-chip, #ortho-event-choices .choice-chip').forEach(b => b.classList.remove('selected'));
+      const done = Object.values(appState.orthoScoreMap).filter(Boolean).length;
+      document.getElementById('ortho-score').textContent = `${done} / ${ORTHO_ITEMS.length}`;
+      document.getElementById('ortho-feedback').className = 'notice-box notice-info';
+      document.getElementById('ortho-feedback').textContent = '選擇同源類型與對應事件後點擊檢查答案。';
+    }
+    function pickOrtho(kind, val, btn) {
+      orthoPick[kind] = val;
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll('.choice-chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+      }
+    }
+    function checkOrtho() {
+      if (!orthoPick.type || !orthoPick.event) {
+        const fb = document.getElementById('ortho-feedback');
+        fb.className = 'notice-box notice-warn';
+        fb.textContent = '請同時選擇同源關係與分歧事件後再檢查答案。';
+        return;
+      }
+      const item = ORTHO_ITEMS[orthoIdx];
+      const ok = orthoPick.type === item.type && orthoPick.event === item.event;
+      appState.orthoScoreMap[orthoIdx] = ok;
+      const done = Object.values(appState.orthoScoreMap).filter(Boolean).length;
+      document.getElementById('ortho-score').textContent = `${done} / ${ORTHO_ITEMS.length}`;
+      const fb = document.getElementById('ortho-feedback');
+      fb.className = ok ? 'notice-box notice-ok' : 'notice-box notice-err';
+      fb.textContent = (ok ? '正確！' : '觀念需修正。') + item.exp;
+      saveState();
+    }
+    function orthoPrev() { orthoIdx = (orthoIdx - 1 + ORTHO_ITEMS.length) % ORTHO_ITEMS.length; renderOrthoPrompt(); }
+    function orthoNext() { orthoIdx = (orthoIdx + 1) % ORTHO_ITEMS.length; renderOrthoPrompt(); }
+
+    // 29-4 UPGMA Builder
+    let upgmaNames = ['人類 Human', '黑猩猩 Chimp', '大猩猩 Gorilla', '紅毛猩猩 Orang', '恆河猴 Rhesus'];
+    let upgmaMat = [
+      [0, 145, 151, 298, 751],
+      [145, 0, 157, 294, 755],
+      [151, 157, 0, 304, 739],
+      [298, 294, 304, 0, 710],
+      [751, 755, 739, 710, 0]
+    ];
+
+    function loadUpgmaPreset(key) {
+      if (key === 'primates') {
+        document.getElementById('upgma-count').value = '5';
+        document.getElementById('upgma-bp').value = '10000';
+        upgmaNames = ['人類 Human', '黑猩猩 Chimp', '大猩猩 Gorilla', '紅毛猩猩 Orang', '恆河猴 Rhesus'];
+        upgmaMat = [
+          [0, 145, 151, 298, 751],
+          [145, 0, 157, 294, 755],
+          [151, 157, 0, 304, 739],
+          [298, 294, 304, 0, 710],
+          [751, 755, 739, 710, 0]
+        ];
+      } else {
+        document.getElementById('upgma-count').value = '4';
+        document.getElementById('upgma-bp').value = '0';
+        upgmaNames = ['物種 A', '物種 B', '物種 C', '物種 D'];
+        upgmaMat = [
+          [0, 12, 28, 44],
+          [12, 0, 32, 46],
+          [28, 32, 0, 42],
+          [44, 46, 42, 0]
+        ];
+      }
+      renderUpgmaMatrix();
+      runUpgma();
+    }
+
+    function resizeUpgma() {
+      const n = parseInt(document.getElementById('upgma-count').value, 10) || 4;
+      const defNames = ['物種 A', '物種 B', '物種 C', '物種 D', '物種 E'];
+      while (upgmaNames.length < n) upgmaNames.push(defNames[upgmaNames.length] || `S${upgmaNames.length+1}`);
+      upgmaNames = upgmaNames.slice(0, n);
+      const newMat = [];
+      for (let i = 0; i < n; i++) {
+        newMat[i] = [];
+        for (let j = 0; j < n; j++) {
+          if (i === j) newMat[i][j] = 0;
+          else if (upgmaMat[i] && upgmaMat[i][j] !== undefined) newMat[i][j] = upgmaMat[i][j];
+          else newMat[i][j] = 50;
+        }
+      }
+      upgmaMat = newMat;
+      renderUpgmaMatrix();
+      runUpgma();
+    }
+
+    function renderUpgmaMatrix() {
+      const tbl = document.getElementById('upgma-matrix-table');
+      if (!tbl) return;
+      const n = upgmaNames.length;
+      let head = `<tr><th>物種</th>${upgmaNames.map((nm, idx) => `<th><input type="text" value="${nm}" oninput="upgmaNames[${idx}]=this.value; runUpgma();" style="min-height:34px; padding:2px 6px;" aria-label="物種名稱 ${idx+1}"></th>`).join('')}</tr>`;
+      let body = '';
+      for (let i = 0; i < n; i++) {
+        body += `<tr><td><strong>${upgmaNames[i]}</strong></td>`;
+        for (let j = 0; j < n; j++) {
+          if (i === j) body += `<td class="td-num">0</td>`;
+          else if (j < i) body += `<td class="td-num" id="upgma-mirror-${i}-${j}">${upgmaMat[i][j]}</td>`;
+          else body += `<td><input type="number" min="0" step="1" value="${upgmaMat[i][j]}" oninput="updateUpgmaCell(${i}, ${j}, this.value)" style="min-height:34px; padding:2px 6px;" aria-label="距離 ${i}-${j}"></td>`;
+        }
+        body += `</tr>`;
+      }
+      tbl.innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+    }
+
+    function updateUpgmaCell(i, j, val) {
+      const v = Math.max(0, parseFloat(val) || 0);
+      upgmaMat[i][j] = v;
+      upgmaMat[j][i] = v;
+      const mirror = document.getElementById(`upgma-mirror-${j}-${i}`);
+      if (mirror) mirror.textContent = v;
+      runUpgma();
+    }
+
+    function runUpgma() {
+      const n = upgmaNames.length;
+      const bp = Math.max(0, parseFloat(document.getElementById('upgma-bp').value) || 0);
+      // Build clusters
+      let clusters = upgmaNames.map((name, i) => ({
+        id: i, label: name, size: 1, height: 0, members: [i], left: null, right: null
+      }));
+      const stepsLog = [];
+
+      function clusterDist(c1, c2) {
+        let sum = 0;
+        c1.members.forEach(a => c2.members.forEach(b => { sum += upgmaMat[a][b]; }));
+        return sum / (c1.members.length * c2.members.length);
+      }
+
+      let round = 1;
+      while (clusters.length > 1) {
+        let bestI = 0, bestJ = 1, bestD = Infinity;
+        for (let i = 0; i < clusters.length; i++) {
+          for (let j = i + 1; j < clusters.length; j++) {
+            const d = clusterDist(clusters[i], clusters[j]);
+            if (d < bestD) { bestD = d; bestI = i; bestJ = j; }
+          }
+        }
+        const cA = clusters[bestI], cB = clusters[bestJ];
+        const halfD = bestD / 2;
+        const pctStr = bp > 0 ? `（${((halfD / bp) * 100).toFixed(3).replace(/0$/, '')}%）` : '';
+        stepsLog.push(`第 ${round} 輪：合併 [${cA.label}] 與 [${cB.label}]｜平均差異 ${bestD.toFixed(2)} ÷ 2 = ${halfD.toFixed(2)} ${pctStr}`);
+
+        const merged = {
+          id: -round,
+          label: `${cA.label} + ${cB.label}`,
+          size: cA.size + cB.size,
+          height: halfD,
+          members: [...cA.members, ...cB.members],
+          left: cA,
+          right: cB
+        };
+        clusters.splice(bestJ, 1);
+        clusters.splice(bestI, 1);
+        clusters.push(merged);
+        round++;
+      }
+
+      document.getElementById('upgma-steps').innerHTML = stepsLog.join('<br>');
+      drawUpgmaSvg(clusters[0], bp);
+    }
+
+    function drawUpgmaSvg(root, bp) {
+      const svg = document.getElementById('upgma-svg');
+      if (!svg || !root) return;
+      const leaves = [];
+      function collect(node) {
+        if (!node.left && !node.right) { leaves.push(node); return; }
+        if (node.left) collect(node.left);
+        if (node.right) collect(node.right);
+      }
+      collect(root);
+
+      const padL = 36, padR = 148, padT = 22, padB = 34;
+      const w = 540 - padL - padR;
+      const h = 270 - padT - padB;
+      const maxH = Math.max(1, root.height * 1.08);
+      // Root on left, tips on right
+      const px = heightVal => padL + (1 - heightVal / maxH) * w;
+      const yMap = new Map();
+      leaves.forEach((lf, idx) => {
+        const y = padT + (idx / Math.max(1, leaves.length - 1)) * h;
+        yMap.set(lf, y);
+      });
+
+      function assignY(node) {
+        if (!node.left && !node.right) return yMap.get(node);
+        const yL = assignY(node.left);
+        const yR = assignY(node.right);
+        const ym = (yL + yR) / 2;
+        yMap.set(node, ym);
+        return ym;
+      }
+      assignY(root);
+
+      let html = '';
+      function drawNode(node) {
+        const x = px(node.height);
+        const y = yMap.get(node);
+        if (!node.left && !node.right) {
+          html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${getCssVar('--data-2')}"/>`;
+          html += `<text x="${(x + 10).toFixed(1)}" y="${(y + 4).toFixed(1)}" class="svg-label">${node.label}</text>`;
+          return;
+        }
+        const xL = px(node.left.height), yL = yMap.get(node.left);
+        const xR = px(node.right.height), yR = yMap.get(node.right);
+        html += `<line x1="${x.toFixed(1)}" y1="${yL.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yR.toFixed(1)}" stroke="${getCssVar('--data-1')}" stroke-width="2.5"/>`;
+        html += `<line x1="${x.toFixed(1)}" y1="${yL.toFixed(1)}" x2="${xL.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${getCssVar('--data-1')}" stroke-width="2.5"/>`;
+        html += `<line x1="${x.toFixed(1)}" y1="${yR.toFixed(1)}" x2="${xR.toFixed(1)}" y2="${yR.toFixed(1)}" stroke="${getCssVar('--data-1')}" stroke-width="2.5"/>`;
+        const lbl = bp > 0 ? `${((node.height / bp) * 100).toFixed(2)}%` : `${node.height.toFixed(1)}`;
+        html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${getCssVar('--primary')}"/>`;
+        html += `<text x="${(x - 6).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="end" class="svg-text">${lbl}</text>`;
+        drawNode(node.left);
+        drawNode(node.right);
+      }
+      drawNode(root);
+      html += `<line x1="${padL}" y1="${padT + h + 14}" x2="${padL + w}" y2="${padT + h + 14}" class="svg-axis"/>`;
+      html += `<text x="${padL + w/2}" y="264" text-anchor="middle" class="svg-text">${bp > 0 ? '分支距離（核苷酸差異百分比 %）' : '分支距離（單支分攤差異數）'}</text>`;
+      svg.innerHTML = html;
+    }
+
+    /* ==================== INITIALIZATION ==================== */
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const loaded = await window.notebookAppApi.getAppState();
+          if (loaded && typeof loaded === 'object') {
+            appState = Object.assign(appState, loaded);
+          }
+        } catch (e) {}
+      }
+
+      renderNotes('ch27');
+      renderNotes('ch28');
+      renderNotes('ch29');
+
+      renderQuiz('ch27');
+      renderQuiz('ch28');
+      renderQuiz('ch29');
+
+      // Sync Ch 27 tools
+      document.getElementById('hw-mode').value = appState.hw.mode || 'p';
+      document.getElementById('hw-p-range').value = appState.hw.p;
+      document.getElementById('hw-p-num').value = appState.hw.p;
+      document.getElementById('hw-q-range').value = appState.hw.q;
+      document.getElementById('hw-q-num').value = appState.hw.q;
+      document.getElementById('hw-q2-num').value = appState.hw.q2;
+      hwModeChange();
+
+      document.getElementById('drift-n').value = appState.drift.n;
+      document.getElementById('drift-p0').value = appState.drift.p0;
+      document.getElementById('drift-gens').value = appState.drift.gens;
+      document.getElementById('drift-pops').value = appState.drift.pops;
+      document.getElementById('drift-mu').value = appState.drift.mu;
+      runDriftSim();
+
+      document.getElementById('mig-mode').value = appState.migration.mode;
+      document.getElementById('mig-m').value = appState.migration.m;
+      document.getElementById('mig-nd').value = appState.migration.nd;
+      document.getElementById('mig-nr').value = appState.migration.nr;
+      document.getElementById('mig-pd').value = appState.migration.pd;
+      document.getElementById('mig-pr').value = appState.migration.pr;
+      toggleMigMode();
+
+      initMicroTable();
+
+      // Sync Ch 28 tools
+      renderDistTable();
+      renderCorrTable();
+      document.getElementById('poly-n').value = appState.poly.n;
+      document.getElementById('poly-env').value = appState.poly.env;
+      updatePoly();
+
+      document.getElementById('herit-mode').value = appState.herit.mode;
+      document.getElementById('herit-x').value = appState.herit.x;
+      document.getElementById('herit-xp').value = appState.herit.xp;
+      document.getElementById('herit-xo').value = appState.herit.xo;
+      document.getElementById('herit-h').value = appState.herit.h;
+      toggleHeritMode();
+
+      // Sync Ch 29 tools
+      initIsoTool();
+      renderSpecPrompt();
+      renderOrthoPrompt();
+      renderUpgmaMatrix();
+      runUpgma();
+
+      switchChapter(appState.activeChapter || 'ch27');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
